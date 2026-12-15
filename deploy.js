@@ -70,7 +70,8 @@ function describeQuestions(file) {
 // style.css è ancora quello vecchio la pagina si rompe. Aggiungo ?v=<hash del contenuto>
 // ai link dei file pubblicati, così un file cambiato ha sempre un indirizzo nuovo.
 const VERSIONED = ['style.css', 'game.js', 'snowball.js', 'order.js', 'map.js', 'yatzy.js', 'guillotine.js', 'pokemon.js', 'pokemon-world.js', 'pokemon-data.js', 'journey.js', 'questions.enc.js',
-                   'admin.css', 'admin.js', 'chess-puzzles.js', 'order-presets.js'];
+                   'admin.css', 'admin.js', 'chess-puzzles.js', 'order-presets.js',
+                   'bagigi.html']; // caricata nei due iframe (data-src="bagigi.html")
 
 function bustCache() {
   const changed = [];
