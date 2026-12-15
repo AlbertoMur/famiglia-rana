@@ -961,6 +961,14 @@ function nextHold(t) {
   return h ? DAY * (d + h[0]) : DAY * (d + 1 + HOLDS[0][0]);
 }
 let lampFlip = false, lightsOff = false;
+// dopo un anno intero (di nuovo a nanna d'inverno) lo dice alla pagina che la contiene:
+// nella schermata finale del quiz fa comparire il pulsante MENU
+const START_DAY = Math.floor(simT / DAY);
+function yearCheck() {
+  if (holdAt(waitT) === 'sleep' && Math.floor(waitT / DAY) >= START_DAY + 4 && window.parent !== window) {
+    window.parent.postMessage({ bagigi: 'anno' }, '*');
+  }
+}
 function goOn() { waitT = nextHold(simT); lampFlip = false; hint.style.opacity = 0; }
 const inRect = (u, v, r) => u >= r.x && u <= r.x + r.w && v >= r.y && v <= r.y + r.h;
 const inBall = (u, v, x, y, r) => (u - x) ** 2 + (v - y) ** 2 <= r * r;
@@ -1027,7 +1035,7 @@ function frame(now) {
     // tra una scena e l'altra il tempo corre, più piano mentre camminano o cambia la stagione
     const a = stateOf('A', simT), b = stateOf('B', simT), sb = seasonAt(simT).b;
     const spd = a.walk || b.walk ? 1.3 : sb > .001 && sb < .999 ? 1.5 : 4;
-    if (simT < waitT) { simT = Math.min(waitT, simT + dt * spd); if (simT >= waitT) waitFor = 0; }
+    if (simT < waitT) { simT = Math.min(waitT, simT + dt * spd); if (simT >= waitT) { waitFor = 0; yearCheck(); } }
   }
   const s = seasonAt(simT), day = dayAt(simT), rain = rainAt(simT, s);
   const A = stateOf('A', simT), B = stateOf('B', simT);

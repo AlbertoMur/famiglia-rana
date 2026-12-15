@@ -516,12 +516,17 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.btn-from-scratch').forEach(b => {
     b.addEventListener('click', () => { getAudioCtx(); startGame(false); });
   });
-  document.getElementById('btn-win-journey').addEventListener('click', () => {
-    playJourney(() => showScreen('screen-win'));
-  });
+  // dalla schermata finale: al menu (con la sala giochi ormai aperta) o dritti in sala giochi
   document.getElementById('btn-win-restart').addEventListener('click', () => {
     renderTitleCollection(); // aggiorna collezione prima di tornare al titolo
-    startGame(false);
+    showScreen('screen-title');
+  });
+  // il pulsante MENU compare quando i bagigi della schermata finale chiudono il primo anno
+  window.addEventListener('message', (e) => {
+    const f = document.getElementById('win-bagigi');
+    if (f && e.source === f.contentWindow && e.data && e.data.bagigi === 'anno') {
+      document.getElementById('btn-win-restart').hidden = false;
+    }
   });
   document.getElementById('btn-reset-collection').addEventListener('click', () => {
     if (confirm('Sei sicuro? Verranno cancellati gli oggetti trovati, il falò e gli ordini provati: si ricomincia da zero.')) {
@@ -1185,6 +1190,7 @@ function showWin() {
   clearCheckpoint(); // partita finita: il falò si spegne
   unlockArcade();    // da ora la sala giochi è aperta
   playVictory();
+  document.getElementById('btn-win-restart').hidden = true; // torna fuori dopo un anno dei bagigi
   // Prima il nostro viaggio sulla mappa, poi la polaroid con i coriandoli
   if (journeyAvailable()) {
     playJourney(() => { showScreen('screen-win'); launchConfetti(); });
@@ -1203,7 +1209,6 @@ function journeyAvailable() {
 
 // Le tappe ci sono (subito, oppure dopo la password)
 function onJourneyDataReady() {
-  document.getElementById('btn-win-journey').hidden = !journeyAvailable();
   // index.html?viaggio fa partire subito l'animazione finale (per provarla)
   if (new URLSearchParams(location.search).has('viaggio') && journeyAvailable()) {
     playJourney(() => showScreen('screen-win'));
