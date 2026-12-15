@@ -2193,6 +2193,15 @@ button {
 .arcade-journey { background: var(--pink); }
 .arcade-bagigi  { background: var(--butter); }
 
+/* Numero di versione in fondo alla home */
+.app-version {
+  margin-top: 14px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  opacity: 0.55;
+  letter-spacing: 0.05em;
+}
+
 /* Scelta della difficoltà in sala giochi */
 .arcade-levels { display: flex; gap: 8px; justify-content: center; margin: -6px 0 16px; }
 .arcade-level {

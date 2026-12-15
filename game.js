@@ -74,6 +74,32 @@ function playLocked() {
   playTone(220, 'square', t, 0.1, 0.15);
 }
 
+// ─── Aggiornamento automatico ────────────────────────────────────────────────
+// Se online c'è una versione più nuova di quella caricata (version.json, scritto da
+// deploy.js), si ricarica la pagina con un indirizzo nuovo, così non arriva dalla cache.
+// Si controlla all'avvio e quando l'app torna in primo piano, ma solo dalla schermata
+// del titolo, per non interrompere una partita.
+function checkForUpdate() {
+  const meta = document.querySelector('meta[name="build"]');
+  if (!meta || location.protocol === 'file:') return;
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.json())
+    .then(v => {
+      if (!v.build || v.build === meta.content) return;
+      const key = 'badnews_reload_' + v.build;
+      try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
+      const url = new URL(location.href);
+      url.searchParams.set('v', v.build);
+      location.replace(url);
+    })
+    .catch(() => {});
+}
+checkForUpdate();
+document.addEventListener('visibilitychange', () => {
+  const title = document.getElementById('screen-title');
+  if (document.visibilityState === 'visible' && title && title.classList.contains('active')) checkForUpdate();
+});
+
 // ─── Dati domande (localStorage ha priorità sul file statico) ────────────────
 
 // Se c'è solo questions.enc.js questi restano vuoti finché non si sblocca con la password

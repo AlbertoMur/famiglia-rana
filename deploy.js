@@ -87,12 +87,24 @@ function bustCache() {
       const escaped = file.replace(/\./g, '\\.');
       html = html.replace(new RegExp(`((?:src|href)=")${escaped}(\\?v=[0-9a-f]*)?"`, 'g'), `$1${file}?v=${v}"`);
     }
+    if (page === 'index.html') html = stampBuild(html);
     if (html !== before) {
       fs.writeFileSync(pagePath, html);
       changed.push(page);
     }
   }
   return changed;
+}
+
+// L'app installata sul telefono a volte tiene la pagina vecchia anche dopo un deploy.
+// index.html porta il numero di build (<meta name="build">) e version.json il più recente:
+// all'avvio il gioco li confronta e, se sono diversi, si ricarica da solo (game.js).
+function stampBuild(html) {
+  const bare = html.replace(/<meta name="build" content="[^"]*" \/>\n?/, '');
+  const build = crypto.createHash('sha1').update(bare).digest('hex').slice(0, 8);
+  const version = (bare.match(/id="app-version">v([\d.]+)</) || [])[1] || '';
+  fs.writeFileSync(path.join(DIR, 'version.json'), JSON.stringify({ build, version }) + '\n');
+  return bare.replace(/(<meta charset="[^"]*" \/>\n)/, `$1<meta name="build" content="${build}" />\n`);
 }
 
 async function main() {
@@ -153,6 +165,20 @@ async function main() {
   if (leaked.length) {
     git(['reset', '-q']);
     fail('Bloccato: stavano per essere pubblicati file in chiaro: ' + leaked.join(', '));
+  }
+
+  // Numero di versione in home: +0.01 a ogni pubblicazione con qualcosa di nuovo
+  if (staged.length) {
+    const page = path.join(DIR, 'index.html');
+    let html = fs.readFileSync(page, 'utf8');
+    const m = html.match(/id="app-version">v([\d.]+)</);
+    if (m) {
+      const next = ((Math.round(parseFloat(m[1]) * 100) + 1) / 100).toFixed(2);
+      html = stampBuild(html.replace(m[0], `id="app-version">v${next}<`));
+      fs.writeFileSync(page, html);
+      git(['add', '-A']);
+      console.log(`• Versione v${m[1]} → v${next}`);
+    }
   }
 
   if (staged.length) {
