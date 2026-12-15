@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&family=Permanent+Marker&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-  <link rel="stylesheet" href="style.css?v=924b6253" />
+  <link rel="stylesheet" href="style.css?v=e658df6b" />
 </head>
 <body>
 
@@ -141,10 +141,9 @@
   <div id="screen-win" class="screen">
     <div id="confetti-container"></div>
     <div class="win-box">
-      <!-- Metti una foto chiamata foto.jpg nella cartella e comparirà qui -->
-      <div class="polaroid-photo">
-        <span class="big-heart">❤️</span>
-        <img src="foto.jpg" alt="" onerror="this.remove()" />
+      <!-- Al posto della foto: la stanza dei bagigi (bagigi.html), si carica quando si vince -->
+      <div class="polaroid-photo bagigi-photo">
+        <iframe id="win-bagigi" title="Bagigi" src="about:blank"></iframe>
       </div>
       <h2>Hai vinto!</h2>
       <p id="win-message">Lo sapevo che ci conoscevi bene. Grazie per esserci — ogni giorno con te è un'avventura. Buon anniversario! 🎉</p>
@@ -195,10 +194,10 @@
   <script src="questions.js"></script>
   <!-- Tappe del viaggio finale: solo in locale (online sono dentro questions.enc.js) -->
   <script src="timeline-data.js"></script>
-  <script src="questions.enc.js?v=7b586100"></script>
+  <script src="questions.enc.js?v=15d674ea"></script>
   <!-- Regole degli scacchi per le domande "♟ Scacchi" -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-  <script src="game.js?v=6e154660"></script>
+  <script src="game.js?v=9ad88012"></script>
   <script src="snowball.js?v=59f93fdd"></script>
   <script src="order.js?v=9d3167ee"></script>
   <!-- Mappe per le domande "🗺️ Dove eravamo?" -->

@@ -315,6 +315,12 @@ function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if (id === 'screen-title') updateCheckpointButtons();
+  // i bagigi della schermata finale girano solo mentre si vedono (e ripartono ogni volta dalla nanna)
+  const bagigi = document.getElementById('win-bagigi');
+  if (bagigi) {
+    const want = id === 'screen-win' ? 'bagigi.html' : 'about:blank';
+    if (bagigi.getAttribute('src') !== want) bagigi.setAttribute('src', want);
+  }
 }
 
 // ─── Falò (checkpoint) ───────────────────────────────────────────────────────

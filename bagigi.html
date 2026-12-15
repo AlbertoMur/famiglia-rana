@@ -10,12 +10,12 @@
   body { display: flex; align-items: center; justify-content: center; }
   canvas { display: block; touch-action: manipulation; }
   #hint { position: fixed; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); text-align: center;
-          color: #fff; opacity: .6; font: 13px/1.3 system-ui, sans-serif; pointer-events: none; transition: opacity 1s; }
+          color: #fff; opacity: 0; font: 600 15px/1.3 system-ui, sans-serif; text-shadow: 0 1px 3px rgba(0,0,0,.7), 0 0 8px rgba(0,0,0,.5); pointer-events: none; transition: opacity 1s; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hint">tocca per far scorrere il tempo più in fretta</div>
+<div id="hint"></div>
 <script>
 // Due bagigi in una stanza, stile inchiostro e acquerello. Dalla finestra passano i giorni
 // e le stagioni (una stagione al giorno); loro intanto fanno le loro cose tranquille.
@@ -32,17 +32,12 @@ function fit() {
 addEventListener('resize', fit); fit();
 
 // ─── Tempo ───────────────────────────────────────────────────────────────────
-const DAY = 30;            // secondi per un giorno
-const SEASON = DAY;        // una stagione al giorno: un anno in due minuti
-let speed = 1, simT = DAY * 0.3, realT = 0, last = performance.now();
+const DAY = 40;            // secondi per un giorno
+const SEASON = DAY;        // una stagione al giorno: un anno in due minuti e quaranta
+// Il racconto va avanti a tocchi: in ogni scena il tempo si ferma (le animazioni no) finché
+// non si tocca la cosa giusta. Si parte in una notte d'inverno, coi bagigi che dormono.
+let simT = DAY * 3.96, waitT = simT, realT = 0, last = performance.now(), waitFor = 0;
 const hint = document.getElementById('hint');
-setTimeout(() => { hint.style.opacity = 0; }, 5000);
-cv.addEventListener('pointerdown', () => {
-  speed = speed === 1 ? 4 : 1;
-  hint.textContent = speed === 1 ? 'tempo normale' : '⏩ tempo veloce';
-  hint.style.opacity = .6;
-  clearTimeout(hint._t); hint._t = setTimeout(() => { hint.style.opacity = 0; }, 1500);
-});
 
 // ─── Attrezzi ────────────────────────────────────────────────────────────────
 let seed = 11;
@@ -137,7 +132,7 @@ const SEAS = [
 ];
 function seasonAt(t) {
   const y = t / SEASON, i = Math.floor(y) % 4, f = y - Math.floor(y);
-  const b = smooth(0.82, 1, f) + 0;                 // il cambio avviene di notte, verso mezzanotte
+  const b = smooth(0.965, 1, f);                    // il cambio avviene di notte, verso mezzanotte
   const a = SEAS[i], n = SEAS[(i + 1) % 4];
   const w = [0, 0, 0, 0]; w[i] += 1 - b; w[(i + 1) % 4] += b;
   return {
@@ -160,6 +155,15 @@ const rainAt = (t, s) => (s.w[0] + s.w[2]) * clamp((Math.sin(t / DAY * 2.3 + 1) 
 const WIN = { x: 132, y: 92, w: 276, h: 284, f: 12 };
 const GLASS = { x: WIN.x + WIN.f, y: WIN.y + WIN.f, w: WIN.w - WIN.f * 2, h: WIN.h - WIN.f * 2 };
 const FLOOR_Y = 600, SEAT_Y = 522;
+const CLOCK = { x: 56, y: 254, r: 24 };
+// lucine appese al bastone delle tende: quattro festoni, tre lampadine ciascuno
+const GARLAND = [84, 176, 270, 364, 456], SAG = 18;
+const garY = (x0, x1, t) => 74 + SAG * Math.sin(Math.PI * t);
+const BULBS = [];
+for (let i = 0; i < 4; i++) for (const t of [.25, .5, .75]) {
+  const x0 = GARLAND[i], x1 = GARLAND[i + 1];
+  BULBS.push({ x: x0 + (x1 - x0) * t, y: garY(x0, x1, t) + 5, c: ['#ffd25a', '#ff7a8a', '#7ad0ff', '#9ae07a'][BULBS.length % 4], ph: BULBS.length * 1.7 });
+}
 
 // ─── Livello fermo: parete, pavimento, mobili ────────────────────────────────
 function drawBack(x) {
@@ -186,6 +190,21 @@ function drawBack(x) {
   wash(x, () => wobRect(x, 22, 140, 84, 70, 2), '#f6efe2', '#cdbb9a', '#fff', [22, 140, 84, 70], { lw: 2.6, blobs: 3 });
   wash(x, () => wobRect(x, 32, 150, 64, 50, 3), '#bcd8ee', '#8ab0d4', '#e4f2fc', [32, 150, 64, 50], { lw: 1.6, blobs: 3 });
   wash(x, () => { x.beginPath(); x.moveTo(32, 200); x.lineTo(56, 168); x.lineTo(68, 182); x.lineTo(78, 172); x.lineTo(96, 200); x.closePath(); }, '#ffffff', '#b8c8e0', '#ffffff', [32, 168, 64, 32], { lw: 1.6, blobs: 2 });
+  // orologio (le lancette si disegnano a ogni fotogramma)
+  wash(x, () => blobPath(x, CLOCK.x, CLOCK.y, CLOCK.r, CLOCK.r, 0, 4, .015), '#fbf6ec', '#d8ccb4', '#ffffff', [CLOCK.x - CLOCK.r, CLOCK.y - CLOCK.r, CLOCK.r * 2, CLOCK.r * 2], { lw: 3, blobs: 3 });
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; ink(x, () => { x.beginPath(); x.moveTo(CLOCK.x + Math.cos(a) * (CLOCK.r - 8), CLOCK.y + Math.sin(a) * (CLOCK.r - 8)); x.lineTo(CLOCK.x + Math.cos(a) * (CLOCK.r - 4), CLOCK.y + Math.sin(a) * (CLOCK.r - 4)); }, 2.2); }
+  // mensola con i libri e il cactus
+  wash(x, () => { x.beginPath(); x.roundRect(460, 318, 78, 10, 3); }, '#c99868', '#8a5a34', '#e8c094', [460, 318, 78, 10], { lw: 2.6, blobs: 2 });
+  for (const sx of [474, 524]) ink(x, () => { x.beginPath(); x.moveTo(sx, 328); x.lineTo(sx, 340); x.lineTo(sx - 8, 328); }, 2.2);
+  for (const [bx, bw, bh, c, r] of [[466, 9, 34, '#5a86c8', 0], [476, 8, 30, '#e8c030', 0], [485, 10, 36, '#d84e4e', 0], [497, 9, 30, '#7cc070', -.25]]) {
+    x.save(); x.translate(bx, 318); x.rotate(r);
+    wash(x, () => { x.beginPath(); x.rect(0, -bh, bw, bh); }, c, css(mix(c, '#000000', .3)), '#ffffff', [0, -bh, bw, bh], { lw: 2, blobs: 1, edge: false });
+    x.restore();
+  }
+  wash(x, () => { x.beginPath(); x.moveTo(516, 318); x.lineTo(534, 318); x.lineTo(531, 302); x.lineTo(519, 302); x.closePath(); }, '#d8825a', '#a85a34', '#f0a880', [516, 302, 18, 16], { lw: 2.2, blobs: 1 });
+  wash(x, () => { x.beginPath(); x.roundRect(519, 278, 12, 25, 6); }, '#7cc070', '#4a8a40', '#b0e0a0', [519, 278, 12, 25], { lw: 2.2, blobs: 1 });
+  wash(x, () => { x.beginPath(); x.roundRect(529, 286, 7, 10, 3.5); }, '#7cc070', '#4a8a40', '#b0e0a0', [529, 286, 7, 10], { lw: 2, blobs: 1 });
+  x.fillStyle = '#f2707e'; x.beginPath(); x.arc(525, 278, 3.4, 0, 7); x.fill();
   // lampada a stelo
   ink(x, () => { x.beginPath(); x.moveTo(52, 352); x.lineTo(52, 606); }, 4);
   wash(x, () => blobPath(x, 52, 608, 22, 6, 0, 2, .02), '#6a5040', '#3a2a20', '#8a7060', [30, 600, 44, 14], { lw: 2.4, blobs: 2 });
@@ -224,12 +243,18 @@ function drawFrame(x) {
   // tende
   const cur = ['#f2a090', '#d06a5a', '#fcc8b8'];
   ink(x, () => { x.beginPath(); x.moveTo(X - 56, Y - 22); x.lineTo(X + w + 56, Y - 22); }, 5);
+  const garland = () => {
+    x.save(); x.globalAlpha = .8;
+    ink(x, () => { x.beginPath(); for (let i = 0; i < 4; i++) { const x0 = GARLAND[i], x1 = GARLAND[i + 1]; x.moveTo(x0, garY(x0, x1, 0)); x.quadraticCurveTo((x0 + x1) / 2, 74 + SAG * 2, x1, garY(x0, x1, 1)); } }, 1.6);
+    x.restore();
+  };
   for (const sd of [-1, 1]) {
     const x0 = sd < 0 ? X - 48 : X + w + 48, x1 = sd < 0 ? X + 20 : X + w - 20;
     const path = () => { x.beginPath(); x.moveTo(x0, Y - 22); x.lineTo(x1, Y - 22); x.bezierCurveTo(x1 - sd * 10, Y + 120, x1 - sd * 40, Y + 220, (x0 + x1) / 2 - sd * 4, Y + h + 28); x.quadraticCurveTo(x0 + sd * 4, Y + h + 36, x0, Y + h + 22); x.closePath(); };
     wash(x, path, cur[0], cur[1], cur[2], [Math.min(x0, x1), Y - 22, Math.abs(x1 - x0), h + 60]);
     for (const k of [.3, .6]) { x.save(); x.globalAlpha = .5; ink(x, () => { x.beginPath(); x.moveTo(x0 + (x1 - x0) * k, Y - 18); x.quadraticCurveTo(x0 + (x1 - x0) * k - sd * 8, Y + 150, x0 + (x1 - x0) * k * .7, Y + h + 20); }, 1.8); x.restore(); }
   }
+  garland();
   // piantina
   for (const [a, b, r] of [[364, 348, .3], [376, 340, -.2], [388, 350, .6], [370, 330, 0], [384, 332, .3]]) {
     wash(x, () => blobPath(x, a, b, 7, 13, r, a, .05), '#7cc070', '#4a8a40', '#b0e0a0', [a - 12, b - 15, 24, 30], { lw: 2, blobs: 2 });
@@ -389,12 +414,18 @@ function body(who, ox, oy, rot) {
   g.save(); g.translate(ox, oy); g.rotate(rot); g.drawImage(sp.c, -sp.ox, -sp.oy, sp.w, sp.h); g.restore();
 }
 function face(cx, cy, rot, o) {
+  if (REACT) o = { ...o, closed: true, sleepy: false, mouth: 'open', sip: false };
   g.save(); g.translate(cx, cy); g.rotate(rot); g.scale(FK, FK);
   g.save(); g.filter = 'blur(2px)'; g.globalAlpha = .55; g.fillStyle = '#e8828a';
   for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 34, 16, 10, 6.5, 0, 0, 7); g.fill(); }
   g.restore();
   for (const s of [-1, 1]) {
     const ex = s * 16.5, ey = -8;
+    if (o.sleepy) {   // occhi chiusi all'ingiù, da nanna
+      ink(g, () => { g.beginPath(); g.arc(ex, ey - 6, 11, Math.PI * .15, Math.PI * .85); }, 4.4);
+      if (o.girl) for (const k of [0, 1]) ink(g, () => { const a = Math.PI / 2 + s * (.62 + k * .3); g.beginPath(); g.moveTo(ex + Math.cos(a) * 11, ey - 6 + Math.sin(a) * 11); g.lineTo(ex + Math.cos(a) * 17, ey - 6 + Math.sin(a) * 16); }, 3);
+      continue;
+    }
     if (o.closed) {
       ink(g, () => { g.beginPath(); g.arc(ex, ey + 4, 11, Math.PI * 1.15, Math.PI * 1.85); }, 4.4);
       if (o.girl) for (const k of [0, 1]) ink(g, () => { const a = -Math.PI / 2 + s * (1 + k * .35); g.beginPath(); g.moveTo(ex + Math.cos(a) * 11, ey + 4 + Math.sin(a) * 11); g.lineTo(ex + Math.cos(a) * 17, ey + 4 + Math.sin(a) * 16); }, 3);
@@ -411,7 +442,21 @@ function face(cx, cy, rot, o) {
       ink(g, () => { g.beginPath(); g.moveTo(ex + Math.cos(a) * 16.5, ey + Math.sin(a) * 17.5); g.lineTo(ex + Math.cos(a) * r1, ey + Math.sin(a) * r1); }, 3.2);
     }
   }
-  if (o.mouth !== false) ink(g, () => { g.beginPath(); g.arc((o.look || 0) * 3, 16, o.sip ? 3 : 5, Math.PI * .2, Math.PI * .8); }, 3.4);
+  const mx = (o.look || 0) * 3;
+  if (o.mouth === 'open') {        // bocca spalancata dalla gioia
+    const m = () => { g.beginPath(); g.moveTo(mx - 9, 12); g.quadraticCurveTo(mx, 14, mx + 9, 12); g.quadraticCurveTo(mx + 8, 28, mx, 28); g.quadraticCurveTo(mx - 8, 28, mx - 9, 12); g.closePath(); };
+    m(); g.fillStyle = '#8a2a34'; g.fill();
+    g.fillStyle = '#f28a96'; g.beginPath(); g.ellipse(mx, 25, 5, 3, 0, 0, 7); g.fill();
+    ink(g, m, 3.4);
+  } else if (o.mouth === 'sad') {
+    ink(g, () => { g.beginPath(); g.arc(mx, 26, 6, Math.PI * 1.2, Math.PI * 1.8); }, 3.4);
+  } else if (o.mouth === 'chew') {
+    const k = Math.abs(Math.sin(realT * 9));
+    ink(g, () => { g.beginPath(); g.ellipse(mx, 17, 4.5, 1.5 + k * 2.5, 0, 0, 7); }, 3.2);
+  } else if (o.mouth !== false) {
+    ink(g, () => { g.beginPath(); g.arc(mx, 16, o.sip ? 3 : 5, Math.PI * .2, Math.PI * .8); }, 3.4);
+    if (o.mouth === 'tongue') { g.fillStyle = '#f2707e'; g.beginPath(); g.ellipse(mx + 5, 22, 3.6, 4.2, .3, 0, 7); g.fill(); ink(g, () => { g.beginPath(); g.ellipse(mx + 5, 22, 3.6, 4.2, .3, 0, Math.PI); }, 2); }
+  }
   if (o.girl) bow(-24, -46, -0.4);
   g.restore();
 }
@@ -451,27 +496,91 @@ function steam(x0, y0, ph) {
   g.restore();
 }
 function zzz(x0, y0, ph) {
-  g.save(); g.fillStyle = INK; g.textAlign = 'center';
+  g.save(); g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 3; g.lineJoin = 'round'; g.textAlign = 'center';
   for (let k = 0; k < 3; k++) {
     const t = (realT * .3 + k / 3 + ph) % 1;
-    g.globalAlpha = Math.sin(t * Math.PI) * .85;
-    g.font = `bold ${14 + t * 10}px "Comic Sans MS", "Chalkboard SE", sans-serif`;
-    g.fillText('z', x0 + Math.sin(t * 6 + ph) * 6 + t * 12, y0 - t * 70);
+    g.globalAlpha = Math.sin(t * Math.PI) * .9;
+    g.font = `bold ${16 + t * 12}px "Comic Sans MS", "Chalkboard SE", sans-serif`;
+    const zx = x0 + Math.sin(t * 6 + ph) * 6 + t * 12, zy = y0 - t * 70;
+    g.strokeText('z', zx, zy); g.fillText('z', zx, zy);
   }
   g.restore();
+}
+// joystick
+function pad(cx, cy, rot = 0) {
+  g.save(); g.translate(cx, cy); g.rotate(rot);
+  const p = () => { g.beginPath(); g.moveTo(-22, -6); g.quadraticCurveTo(0, -10, 22, -6); g.quadraticCurveTo(30, 10, 18, 11); g.quadraticCurveTo(0, 4, -18, 11); g.quadraticCurveTo(-30, 10, -22, -6); g.closePath(); };
+  p(); g.fillStyle = '#7a8090'; g.fill(); ink(g, p, 2.6);
+  g.fillStyle = INK; g.fillRect(-16, -2.5, 10, 3); g.fillRect(-12.5, -6, 3, 10);
+  for (const [bx, by, c] of [[10, -3, '#e85a5a'], [15, 1, '#5ab0e8']]) { g.fillStyle = c; g.beginPath(); g.arc(bx, by, 2.8, 0, 7); g.fill(); }
+  g.restore();
+}
+function sparkle(sx, sy, s) {
+  const p = () => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? s * .35 : s; g.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } g.closePath(); };
+  p(); g.fillStyle = '#ffd84a'; g.fill(); ink(g, p, 2);
+}
+// ciotola di popcorn a righe
+function popcorn(cx, cy) {
+  for (const [dx, dy] of [[-20, -10], [-9, -15], [3, -13], [15, -11], [24, -8], [-14, -4], [9, -5], [-2, -18]]) {
+    g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(cx + dx, cy + dy, 7, 0, 7); g.fill();
+    ink(g, () => { g.beginPath(); g.arc(cx + dx, cy + dy, 7, 0, 7); }, 1.8);
+  }
+  const b = () => { g.beginPath(); g.moveTo(cx - 32, cy - 8); g.quadraticCurveTo(cx, cy - 4, cx + 32, cy - 8); g.lineTo(cx + 24, cy + 24); g.quadraticCurveTo(cx, cy + 28, cx - 24, cy + 24); g.closePath(); };
+  b(); g.fillStyle = '#fbf6ec'; g.fill();
+  g.save(); b(); g.clip(); g.fillStyle = '#e04848'; for (let k = -30; k < 34; k += 14) { g.beginPath(); g.moveTo(cx + k, cy - 10); g.lineTo(cx + k + 7, cy - 10); g.lineTo(cx + k * .75 + 5, cy + 30); g.lineTo(cx + k * .75 - 1, cy + 30); g.fill(); } g.restore();
+  ink(g, b, 2.8);
+}
+// fetta di pizza: crosta in (cx,cy), punta in (tx,ty)
+function slice(cx, cy, tx, ty) {
+  const dx = tx - cx, dy = ty - cy, l = Math.hypot(dx, dy), nx = -dy / l * 13, ny = dx / l * 13;
+  const p = () => { g.beginPath(); g.moveTo(tx, ty); g.lineTo(cx + nx, cy + ny); g.quadraticCurveTo(cx - dx * .12, cy - dy * .12, cx - nx, cy - ny); g.closePath(); };
+  p(); g.fillStyle = '#f6d070'; g.fill();
+  g.save(); p(); g.clip();
+  g.strokeStyle = '#d89a50'; g.lineWidth = 8; g.beginPath(); g.moveTo(cx + nx, cy + ny); g.quadraticCurveTo(cx - dx * .12, cy - dy * .12, cx - nx, cy - ny); g.stroke();
+  g.fillStyle = '#d8503a'; for (const k of [.35, .6]) { g.beginPath(); g.arc(cx + dx * k + nx * .2 * (k > .5 ? -1 : 1), cy + dy * k + ny * .2 * (k > .5 ? -1 : 1), 3.6, 0, 7); g.fill(); }
+  g.restore();
+  ink(g, p, 2.4);
+}
+// cartone della pizza aperto sul tappeto, con le fette che mancano
+function pizzaBox(cx, cy, eaten) {
+  const lid = () => { g.beginPath(); g.moveTo(cx - 58, cy - 12); g.lineTo(cx + 58, cy - 12); g.lineTo(cx + 52, cy - 40); g.lineTo(cx - 52, cy - 40); g.closePath(); };
+  lid(); g.fillStyle = '#d8b07a'; g.fill(); ink(g, lid, 2.6);
+  const base = () => { g.beginPath(); g.moveTo(cx - 58, cy - 12); g.lineTo(cx + 58, cy - 12); g.lineTo(cx + 66, cy + 16); g.lineTo(cx - 66, cy + 16); g.closePath(); };
+  base(); g.fillStyle = '#e8c890'; g.fill(); ink(g, base, 2.6);
+  // pizza vista un po' dall'alto: ellisse, con i buchi delle fette mangiate
+  g.save(); g.translate(cx, cy + 2); g.scale(1, .22);
+  const n = 8;
+  for (let i = 0; i < n; i++) {
+    if (i < eaten) continue;
+    const a0 = i / n * Math.PI * 2 + .2, a1 = (i + 1) / n * Math.PI * 2 + .2;
+    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 50, a0, a1); g.closePath(); g.fillStyle = '#d89a50'; g.fill();
+    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 43, a0, a1); g.closePath(); g.fillStyle = '#f2c860'; g.fill();
+    g.fillStyle = '#d8503a'; const am = (a0 + a1) / 2; g.beginPath(); g.arc(Math.cos(am) * 26, Math.sin(am) * 26, 6, 0, 7); g.fill();
+  }
+  g.restore();
+  g.save(); g.globalAlpha = .6; ink(g, () => { g.beginPath(); g.ellipse(cx, cy + 2, 50, 11, 0, 0, 7); }, 1.8); g.restore();
 }
 
 // Dove stanno e cosa fanno. x,y = punto d'appoggio (piedi o sedere).
 const SPOTS = {
-  sleep:  { A: { x: 214, y: SEAT_Y, pose: 'lie', dir: -1 }, B: { x: 330, y: SEAT_Y, pose: 'lie', dir: 1 } },
+  sleep:  { A: { x: 208, y: SEAT_Y, pose: 'sit', act: 'sleep', lean: .2 }, B: { x: 336, y: SEAT_Y, pose: 'sit', act: 'sleep', lean: -.2 } },
   tea:    { A: { x: 318, y: 812, pose: 'stand', act: 'tea', side: 1 }, B: { x: 484, y: 812, pose: 'stand', act: 'tea', side: -1 } },
-  read:   { A: { x: 186, y: 896, pose: 'sit', act: 'knit' }, B: { x: 236, y: SEAT_Y, pose: 'sit', act: 'read' } },
+  relax:  { A: { x: 214, y: SEAT_Y, pose: 'sit', act: 'read' }, B: { x: 326, y: SEAT_Y, pose: 'sit', act: 'game' } },
   window: { A: { x: 236, y: SEAT_Y, pose: 'stand', back: true, hand: 1 }, B: { x: 310, y: SEAT_Y, pose: 'stand', back: true, hand: -1 } },
+  film:   { A: { x: 228, y: SEAT_Y, pose: 'sit', act: 'film' }, B: { x: 316, y: SEAT_Y, pose: 'sit', act: 'film' } },
+  pizza:  { A: { x: 148, y: 904, pose: 'sit', act: 'pizza' }, B: { x: 362, y: 904, pose: 'sit', act: 'pizza' } },
 };
-const SCHED = [[0, 'sleep'], [0.245, 'tea'], [0.47, 'read'], [0.69, 'window'], [0.865, 'sleep']];
-const WALK = 0.05;
-function stateOf(who, p) {
-  const q = ((p - (who === 'B' ? 0.014 : 0)) % 1 + 1) % 1;
+// La giornata: nanna, tè, pomeriggio sul divano (lei legge, lui al videogioco), finestra al
+// tramonto, sera (pizza o film, un giorno sì e uno no), nanna.
+const evePick = {};   // la serata scelta a ogni giorno: 'pizza' o 'film'
+function schedFor(day) {
+  const eve = evePick[day] || (day % 2 ? 'film' : 'pizza');
+  return [[0, 'sleep'], [0.22, 'tea'], [0.38, 'relax'], [0.62, 'window'], [0.76, eve], [0.9, 'sleep']];
+}
+const WALK = 0.035;
+function stateOf(who, t) {
+  const tt = t / DAY - (who === 'B' ? 0.014 : 0), day = Math.floor(tt), q = tt - day;
+  const SCHED = schedFor(day);
   let i = 0;
   for (let k = 0; k < SCHED.length; k++) if (q >= SCHED[k][0]) i = k;
   const cur = SCHED[i], to = SPOTS[cur[1]][who], into = q - cur[0];
@@ -484,23 +593,30 @@ function stateOf(who, p) {
 }
 
 const LEG = 16;
+const HIT = {}, react = { A: 0, B: 0 };   // dove sono (per i tocchi) e da quanto sono stati toccati
+let REACT = false;
 function drawNut(who, st) {
   const girl = who === 'A', ph = girl ? 0 : 1.3;
   const blink = (realT + (girl ? 0 : 1.9)) % 4.6 < .14;
-  if (st.pose === 'lie') {
-    // sdraiati sul divano, testa verso il bracciolo
-    const rot = st.dir * Math.PI / 2, ox = st.x, oy = st.y - L * .3;
-    const breath = Math.sin(realT * 1.3 + ph) * 1.5;
-    body(who, ox, oy + breath * .3, rot);
-    face(ox - HEAD_Y * Math.sin(rot), oy + breath * .3 + HEAD_Y * Math.cos(rot), rot, { girl, closed: true });
+  const rk = react[who] > 0 ? react[who] / .7 : 0;   // 1 → 0 durante la reazione
+  REACT = rk > 0 && st.act !== 'sleep';
+  if (st.act === 'sleep') {
+    // seduti sul divano, appoggiati l'uno all'altra, sotto la copertina (toccati, si stiracchiano un po')
+    const rot = st.lean * (1 - Math.sin(rk * Math.PI) * .5), breath = Math.sin(realT * 1.3 + ph) * 1.2;
+    const ox = st.x + N_BOT * Math.sin(rot), oy = st.y - N_BOT * Math.cos(rot) + breath;
+    HIT[who] = { x: ox, y: oy - 10, rx: L * .42, ry: L * .5 };
+    body(who, ox, oy, rot);
+    face(ox - (HEAD_Y + 2) * Math.sin(rot), oy + (HEAD_Y + 2) * Math.cos(rot), rot, { girl, sleepy: true, mouth: 'small' });
     return;
   }
   let { x, y } = st;
+  if (rk > 0) y -= Math.sin(rk * Math.PI) * 18;   // saltello
   const walkPh = realT * 9 + ph;
   if (st.walk) y -= Math.abs(Math.sin(walkPh)) * 4;
   const stand = st.pose === 'stand';
   const oy = y - N_BOT - (stand ? LEG : 0);
   const sway = st.walk ? Math.sin(walkPh) * .06 : 0;
+  HIT[who] = { x, y: oy + (N_TOP + N_BOT) / 2, rx: L * .42, ry: (N_BOT - N_TOP) / 2 };
   // gambette
   if (stand) {
     const l1 = st.walk ? Math.max(0, Math.sin(walkPh)) * 7 : 0, l2 = st.walk ? Math.max(0, -Math.sin(walkPh)) * 7 : 0;
@@ -549,27 +665,54 @@ function drawNut(who, st) {
     limb([sh(1), [x + L * .48, oy + L * .25], [bx + 40, by + 26]]);
     return;
   }
-  if (st.act === 'knit') {
-    fo.lookY = .7;
+  if (st.act === 'game') {
+    // a turno uno vince (braccia in alto) e l'altro ci resta male
+    const win = (realT + (girl ? 0 : 3.5)) % 7 < 1.4, lose = (realT + (girl ? 3.5 : 0)) % 7 < 1.4;
+    fo.lookY = .15; fo.look = girl ? .2 : -.2;
+    if (win) { fo.closed = true; fo.mouth = 'open'; } else if (lose) fo.mouth = 'sad'; else if (!girl) fo.mouth = 'tongue';
     face(x, oy + HEAD_Y + 2, 0, fo);
-    const w = Math.sin(realT * 4) * 3, kx = x, ky = oy + L * .2;
-    const len = 18 + ((simT / DAY) % 1) * 30;
-    g.save();
-    g.fillStyle = '#e8687e'; g.beginPath(); g.roundRect(kx - 14, ky, 28, len, 3); g.fill();
-    g.globalAlpha = .35; g.strokeStyle = '#a83850'; g.lineWidth = 1.4; for (let k = 4; k < len; k += 6) { g.beginPath(); g.moveTo(kx - 12, ky + k); g.lineTo(kx + 12, ky + k); g.stroke(); }
-    g.globalAlpha = 1; ink(g, () => { g.beginPath(); g.roundRect(kx - 14, ky, 28, len, 3); }, 2.2);
-    g.strokeStyle = '#9aa0a8'; g.lineWidth = 3;
-    g.beginPath(); g.moveTo(kx - 30, ky + 14 + w); g.lineTo(kx + 18, ky - 10 - w); g.moveTo(kx + 30, ky + 14 - w); g.lineTo(kx - 18, ky - 10 + w); g.stroke();
-    // gomitolo sul tappeto col filo
-    const gx = x + 92, gy = y - 12;
-    g.strokeStyle = '#e8687e'; g.lineWidth = 2; g.beginPath(); g.moveTo(kx + 6, ky + 4); g.bezierCurveTo(kx + 40, ky + 60, gx - 40, gy + 6, gx - 10, gy); g.stroke();
-    g.fillStyle = '#e8687e'; g.beginPath(); g.arc(gx, gy, 13, 0, 7); g.fill();
-    g.globalAlpha = .45; g.strokeStyle = '#a83850'; g.lineWidth = 1.6;
-    for (const a of [-.6, .2, 1]) { g.beginPath(); g.arc(gx, gy, 10, a, a + 2.2); g.stroke(); }
-    g.globalAlpha = 1; ink(g, () => { g.beginPath(); g.arc(gx, gy, 13, 0, 7); }, 2.4);
-    g.restore();
-    limb([sh(-1), [x - L * .5, oy + L * .22], [kx - 26, ky + 12 + w]]);
-    limb([sh(1), [x + L * .5, oy + L * .22], [kx + 26, ky + 12 - w]]);
+    if (win) {
+      const up = oy - L * .72, hop = Math.abs(Math.sin(realT * 8)) * 4;
+      limb([sh(-1), [x - L * .6, oy - L * .2], [x - 24, up + 6 - hop]]);
+      limb([sh(1), [x + L * .6, oy - L * .2], [x + 24, up + 6 - hop]]);
+      pad(x, up - hop);
+      for (const [dx, dy, k] of [[-44, -16, 0], [42, -24, 1.3], [30, 14, 2.4]]) sparkle(x + dx, up + dy, 6 + Math.sin(realT * 9 + k) * 2.5);
+    } else {
+      const j = Math.sin(realT * 13 + ph) * 1.8, py = oy + L * .2;
+      limb([sh(-1), [x - L * .5, oy + L * .3], [x - 20, py + 5 + j]]);
+      limb([sh(1), [x + L * .5, oy + L * .3], [x + 20, py + 5 - j]]);
+      pad(x, py + j * .3, girl ? -.08 : .08);
+    }
+    return;
+  }
+  if (st.act === 'film') {
+    // ogni tanto la mano va nella ciotola e poi alla bocca
+    const inner = girl ? 1 : -1, eat = (realT + (girl ? 0 : 2.4)) % 5.2;
+    fo.lookY = .1; fo.look = girl ? .25 : -.25;
+    if (eat > 1.1 && eat < 2) fo.mouth = 'chew';
+    face(x, oy + HEAD_Y + 2, 0, fo);
+    if (eat < 1.1) {
+      const hx = x + inner * 14, hy = oy + HEAD_Y + 30;
+      limb([sh(inner), [x + inner * L * .56, oy + L * .05], [hx, hy]], false);
+      g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(hx + inner * 2, hy - 5, 5.5, 0, 7); g.fill(); ink(g, () => { g.beginPath(); g.arc(hx + inner * 2, hy - 5, 5.5, 0, 7); }, 1.6);
+      g.fillStyle = INK; g.beginPath(); g.ellipse(hx, hy, 5.2, 4.4, .3, 0, 7); g.fill();
+    } else limb([sh(inner), [x + inner * L * .42, oy + L * .4], [272 - inner * 16, oy + L * .2]]);
+    limb([sh(-inner), [x - inner * L * .48, oy + L * .2], [x - inner * L * .44, oy + L * .32]]);
+    return;
+  }
+  if (st.act === 'pizza') {
+    // fetta in mano: ogni tanto un morso (con gli occhi chiusi dalla bontà)
+    const inner = girl ? 1 : -1, bite = (realT + (girl ? 0 : 2.1)) % 4.6 < 1.5;
+    fo.look = inner * .6; fo.lookY = .5;
+    if (bite) { fo.closed = true; fo.mouth = 'chew'; fo.look = 0; fo.lookY = 0; }
+    face(x, oy + HEAD_Y + 2, 0, fo);
+    let cx, cy, tx, ty;
+    if (bite) { tx = x + inner * 4; ty = oy + HEAD_Y + 14; cx = x + inner * 30; cy = oy + HEAD_Y + 46; }
+    else { cx = x + inner * L * .5; cy = oy + L * .22; tx = cx + inner * 14; ty = cy - 32; }
+    limb([sh(inner), [x + inner * L * .5, oy + L * .36], [cx, cy]]);
+    slice(cx, cy, tx, ty);
+    g.fillStyle = INK; g.beginPath(); g.ellipse(cx, cy, 5.2, 4.4, .3, 0, 7); g.fill();
+    limb([sh(-inner), [x - inner * L * .48, oy + L * .2], [x - inner * L * .44, oy + L * .32]]);
     return;
   }
   face(x, oy + HEAD_Y + 2, sway, fo);
@@ -582,18 +725,14 @@ function drawNut(who, st) {
 let blanketPat = null;
 function drawBlanket(breath) {
   blanketPat = blanketPat || plaid(g, 46);
-  const y0 = SEAT_Y - 58 + breath;
-  const path = () => { g.beginPath(); g.moveTo(222, y0 + 10); g.bezierCurveTo(250, y0 - 4, 300, y0 - 4, 328, y0 + 8); g.quadraticCurveTo(338, SEAT_Y - 10, 334, SEAT_Y + 6); g.lineTo(214, SEAT_Y + 6); g.quadraticCurveTo(208, SEAT_Y - 14, 222, y0 + 10); g.closePath(); };
+  // dal petto in giù, rimboccata sopra tutti e due; le manine spuntano dal bordo
+  const y0 = 452 + breath;
+  const path = () => { g.beginPath(); g.moveTo(146, y0 + 16); g.bezierCurveTo(176, y0 - 6, 236, y0 - 4, 272, y0 + 10); g.bezierCurveTo(308, y0 - 4, 366, y0 - 6, 396, y0 + 16); g.quadraticCurveTo(408, 520, 400, 568); g.quadraticCurveTo(272, 584, 140, 568); g.quadraticCurveTo(132, 520, 146, y0 + 16); g.closePath(); };
   path(); g.fillStyle = blanketPat; g.fill();
-  g.save(); path(); g.clip(); g.fillStyle = linear(g, 0, y0, 0, SEAT_Y + 6, [[0, 'rgba(255,240,220,.15)'], [1, 'rgba(90,30,20,.3)']]); g.fillRect(200, y0 - 10, 150, 80); g.restore();
+  g.save(); path(); g.clip(); g.fillStyle = linear(g, 0, y0, 0, 580, [[0, 'rgba(255,240,220,.15)'], [1, 'rgba(90,30,20,.32)']]); g.fillRect(130, y0 - 10, 290, 140); g.restore();
   ink(g, path, 3.2);
-  g.save(); g.globalAlpha = .45; ink(g, () => { g.beginPath(); g.moveTo(252, y0 + 6); g.quadraticCurveTo(258, y0 + 30, 250, SEAT_Y); g.moveTo(300, y0 + 6); g.quadraticCurveTo(294, y0 + 30, 304, SEAT_Y); }, 1.8); g.restore();
-}
-function drawPillows() {
-  for (const [cx, sd] of [[128, 2], [414, 5]]) {
-    g.save(); g.fillStyle = '#fbf6ec'; blobPath(g, cx, SEAT_Y - 22, 26, 20, 0, sd, .06); g.fill(); g.restore();
-    ink(g, () => blobPath(g, cx, SEAT_Y - 22, 26, 20, 0, sd, .06), 2.6);
-  }
+  g.save(); g.globalAlpha = .45; ink(g, () => { g.beginPath(); g.moveTo(272, y0 + 14); g.quadraticCurveTo(266, 520, 274, 574); g.moveTo(190, y0 + 30); g.quadraticCurveTo(196, 530, 186, 570); g.moveTo(356, y0 + 30); g.quadraticCurveTo(348, 530, 358, 570); }, 1.8); g.restore();
+  for (const [hx, hy] of [[226, y0 + 6], [246, y0 + 8], [298, y0 + 8], [318, y0 + 6]]) { g.fillStyle = INK; g.beginPath(); g.ellipse(hx, hy, 5.6, 4.6, 0, 0, 7); g.fill(); }
 }
 
 // cuoricini che salgono
@@ -621,13 +760,94 @@ grain.x.globalAlpha = 1;
 grain.x.fillStyle = radial(grain.x, UW / 2, UH * .5, UH * .4, UH * .8, [[0, 'rgba(40,25,10,0)'], [1, 'rgba(40,25,10,.3)']]); grain.x.fillRect(0, 0, UW, UH);
 const light = layer();
 
+// ─── Il racconto a tocchi ────────────────────────────────────────────────────
+// Le soste: un attimo dopo che sono arrivati in ogni scena. Per ognuna, cosa toccare per andare avanti.
+const HOLDS = [[.28, 'tea'], [.44, 'relax'], [.68, 'window'], [.82, 'eve'], [.96, 'sleep']];
+const SOFA = { x: 76, y: 424, w: 388, h: 176 };
+const CHOICE = { pizza: { x: 160, y: 770 }, film: { x: 296, y: 770 } };
+const SCENES = {
+  sleep:  { area: GLASS, text: 'tocca la finestra per svegliarli' },
+  tea:    { area: SOFA, text: 'tocca il divano' },
+  relax:  { area: GLASS, text: 'tocca la finestra: arriva il tramonto' },
+  window: { text: 'stasera pizza o film?' },
+  eve:    { circle: { x: CLOCK.x, y: CLOCK.y, r: 40 }, text: "tocca l'orologio: è ora di nanna" },
+};
+function holdAt(t) { const p = (t / DAY) % 1; return HOLDS.find(h => Math.abs(h[0] - p) < .001)?.[1]; }
+function nextHold(t) {
+  const d = Math.floor(t / DAY), p = t / DAY - d;
+  const h = HOLDS.find(h => h[0] > p + .001);
+  return h ? DAY * (d + h[0]) : DAY * (d + 1 + HOLDS[0][0]);
+}
+let lampFlip = false, lightsOff = false;
+function goOn() { waitT = nextHold(simT); lampFlip = false; hint.style.opacity = 0; }
+const inRect = (u, v, r) => u >= r.x && u <= r.x + r.w && v >= r.y && v <= r.y + r.h;
+const inBall = (u, v, x, y, r) => (u - x) ** 2 + (v - y) ** 2 <= r * r;
+cv.addEventListener('pointerdown', (e) => {
+  const rc = cv.getBoundingClientRect(), u = (e.clientX - rc.left) / rc.width * UW, v = (e.clientY - rc.top) / rc.height * UH;
+  const scene = simT >= waitT ? holdAt(waitT) : null;
+  // la scelta della serata viene prima di tutto
+  if (scene === 'window') for (const k of ['pizza', 'film']) if (inBall(u, v, CHOICE[k].x, CHOICE[k].y, 40)) { evePick[Math.floor(simT / DAY)] = k; return goOn(); }
+  // un bagigio: saltello e cuoricino; tutti e due di fila: pioggia di cuori
+  for (const w of ['A', 'B']) {
+    const h = HIT[w];
+    if (h && ((u - h.x) / h.rx) ** 2 + ((v - h.y) / h.ry) ** 2 <= 1) {
+      const other = react[w === 'A' ? 'B' : 'A'] > 0;
+      react[w] = .7;
+      hearts.push({ x: h.x, y: h.y - h.ry * .8, s: 9, age: 0, life: 2.4, ph: R(0, 6) });
+      if (other) for (let k = 0; k < 7; k++) hearts.push({ x: (HIT.A.x + HIT.B.x) / 2 + R(-40, 40), y: Math.min(HIT.A.y, HIT.B.y) - 30 + R(-20, 20), s: R(7, 13), age: 0, life: R(2, 3), ph: R(0, 6) });
+      return;
+    }
+  }
+  const sc = scene && SCENES[scene];
+  if (sc && ((sc.area && inRect(u, v, sc.area)) || (sc.circle && inBall(u, v, sc.circle.x, sc.circle.y, sc.circle.r)))) return goOn();
+  // lampada e lucine si accendono e spengono
+  if (u < 100 && v > 290 && v < 620) { lampFlip = !lampFlip; return; }
+  if (u > 76 && u < 464 && v > 60 && v < 112) { lightsOff = !lightsOff; return; }
+});
+// cosa toccare: dopo un po' l'oggetto pulsa e compare la scritta in basso
+function drawPrompt(scene) {
+  const sc = SCENES[scene];
+  if (scene === 'window') {
+    for (const k of ['pizza', 'film']) {
+      const c = CHOICE[k], pop = Math.min(1, waitFor * 3), bob = Math.sin(realT * 2.4 + (k === 'film' ? 1.5 : 0)) * 4;
+      g.save(); g.translate(c.x, c.y + bob); g.scale(pop, pop);
+      g.fillStyle = 'rgba(255,252,244,.94)'; g.beginPath(); g.arc(0, 0, 36, 0, 7); g.fill();
+      ink(g, () => { g.beginPath(); g.arc(0, 0, 36, 0, 7); }, 3);
+      g.translate(0, 4);
+      if (k === 'pizza') slice(-6, 14, 8, -18); else { g.scale(.72, .72); popcorn(0, -6); }
+      g.restore();
+    }
+  }
+  if (waitFor < 2.5) { hint.style.opacity = 0; return; }
+  if (hint.textContent !== sc.text) hint.textContent = sc.text;
+  hint.style.opacity = .75;
+  const k = (Math.sin(realT * 3.2) + 1) / 2;
+  const shape = () => {
+    g.beginPath();
+    if (sc.area) { const a = sc.area, m = 6 + k * 4; g.roundRect(a.x - m, a.y - m, a.w + m * 2, a.h + m * 2, 18); }
+    if (sc.circle) g.arc(sc.circle.x, sc.circle.y, CLOCK.r + 8 + k * 4, 0, 7);
+  };
+  g.save(); g.globalAlpha = .55 + .45 * k;
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 8; shape(); g.stroke();
+  g.strokeStyle = '#f08a3a'; g.lineWidth = 4; g.setLineDash([12, 10]); g.lineDashOffset = -realT * 20; shape(); g.stroke();
+  g.restore();
+}
+
 // ─── Fotogramma ──────────────────────────────────────────────────────────────
 function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
-  simT += dt * speed; realT += dt;
+  realT += dt; waitFor += dt; react.A = Math.max(0, react.A - dt); react.B = Math.max(0, react.B - dt);
+  {
+    // tra una scena e l'altra il tempo corre, più piano mentre camminano o cambia la stagione
+    const a = stateOf('A', simT), b = stateOf('B', simT), sb = seasonAt(simT).b;
+    const spd = a.walk || b.walk ? 1.3 : sb > .001 && sb < .999 ? 1.5 : 4;
+    if (simT < waitT) { simT = Math.min(waitT, simT + dt * spd); if (simT >= waitT) waitFor = 0; }
+  }
   const s = seasonAt(simT), day = dayAt(simT), rain = rainAt(simT, s);
-  const lampOn = day.p > .68 && day.p < .875;
-  const A = stateOf('A', day.p), B = stateOf('B', day.p);
+  const A = stateOf('A', simT), B = stateOf('B', simT);
+  const scene = simT >= waitT ? holdAt(waitT) : null;
+  const film = A.name === 'film' && B.name === 'film', screen = film || B.name === 'relax';
+  const lampOn = (day.p > .68 && day.p < .9 && !film) !== lampFlip;   // per il film si spegne la luce
 
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(back.c, 0, 0); g.setTransform(S, 0, 0, S, 0, 0);
   // paralume (acceso o spento)
@@ -636,20 +856,26 @@ function frame(now) {
   shade(); g.fillStyle = lampOn ? '#ffe7a0' : '#f2d898'; g.fill();
   if (!lampOn) { shade(); g.clip(); g.globalAlpha = .25; g.fillStyle = '#c09850'; g.fillRect(12, 330, 80, 30); }
   g.restore(); ink(g, shade, 3);
+  // lancette dell'orologio: la grande fa un giro all'ora, quindi gira veloce
+  const hA = day.p * Math.PI * 4 - Math.PI / 2, mA = day.p * Math.PI * 48 - Math.PI / 2;
+  ink(g, () => { g.beginPath(); g.moveTo(CLOCK.x, CLOCK.y); g.lineTo(CLOCK.x + Math.cos(hA) * 11, CLOCK.y + Math.sin(hA) * 11); }, 3.2);
+  ink(g, () => { g.beginPath(); g.moveTo(CLOCK.x, CLOCK.y); g.lineTo(CLOCK.x + Math.cos(mA) * 17, CLOCK.y + Math.sin(mA) * 17); }, 2.2);
+  g.fillStyle = INK; g.beginPath(); g.arc(CLOCK.x, CLOCK.y, 2.6, 0, 7); g.fill();
   drawOutside(dt, s, day, rain);
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(frameL.c, 0, 0); g.setTransform(S, 0, 0, S, 0, 0);
   seasonIcon(s.icon);
 
-  const sleeping = A.pose === 'lie' || B.pose === 'lie';
-  if (sleeping) drawPillows();
+  const sleeping = A.name === 'sleep' || B.name === 'sleep';
   const order = [['B', B], ['A', A]].sort((a, b) => a[1].y - b[1].y);
   const onSofa = order.filter(([, st]) => st.y < 700), onFloor = order.filter(([, st]) => st.y >= 700);
   for (const [w, st] of onSofa) drawNut(w, st);
-  if (sleeping) drawBlanket(Math.sin(realT * 1.3) * 1.5);
-  // cups on the table for whoever isn't drinking
+  if (sleeping) drawBlanket(Math.sin(realT * 1.3) * 1.2);
+  if (A.name === 'film' || B.name === 'film') popcorn(272, SEAT_Y - N_BOT + L * .26);
+  // tazze sul tavolino per chi non sta bevendo
   if (A.name !== 'tea') cup(368, 742, 1);
   if (B.name !== 'tea') cup(432, 742, -1);
   if (A.name === 'tea' || B.name === 'tea') steam(438, 700, .2);
+  if (A.name === 'pizza' || B.name === 'pizza') pizzaBox(255, 884, 2 + Math.floor(((simT / DAY) % 1 - .76) / .14 * 4));
   for (const [w, st] of onFloor) drawNut(w, st);
 
   // luce: di notte la stanza si scurisce, tranne la finestra e il cerchio della lampada
@@ -659,8 +885,29 @@ function frame(now) {
   lx.fillStyle = `rgba(255,140,70,${.08 * day.warm})`; lx.fillRect(0, 0, UW, UH);
   lx.globalCompositeOperation = 'destination-out';
   lx.fillRect(GLASS.x, GLASS.y, GLASS.w, GLASS.h);
-  if (lampOn) { lx.fillStyle = radial(lx, 52, 340, 10, 330, [[0, 'rgba(0,0,0,.95)'], [1, 'rgba(0,0,0,0)']]); lx.fillRect(0, 0, UW, UH); }
+  if (lampOn) { lx.fillStyle = radial(lx, 52, 340, 10, 480, [[0, 'rgba(0,0,0,.95)'], [1, 'rgba(0,0,0,0)']]); lx.fillRect(0, 0, UW, UH); }
+  // lo schermo (siamo noi che guardiamo) illumina i bagigi da davanti, tremolando
+  const fl = .8 + .2 * Math.sin(realT * 3.1) * Math.sin(realT * 1.7 + 1);
+  const scrC = film ? mix([150, 185, 255], [255, 225, 180], (Math.sin(realT * .9) + 1) / 2) : mix([120, 255, 190], [255, 130, 210], (Math.sin(realT * 2.3) + 1) / 2);
+  if (screen) { lx.fillStyle = radial(lx, 272, 640, 20, 360, [[0, `rgba(0,0,0,${.75 * fl})`], [1, 'rgba(0,0,0,0)']]); lx.fillRect(0, 0, UW, UH); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(light.c, 0, 0); g.setTransform(S, 0, 0, S, 0, 0);
+  if (screen) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    g.fillStyle = radial(g, 272, 760, 10, 420, [[0, `rgba(${scrC},${(film ? .2 : .1) * fl})`], [1, `rgba(${scrC},0)`]]); g.fillRect(0, 200, UW, UH);
+    g.restore();
+  }
+  // lucine: spente di giorno, accese e tremolanti di sera
+  const nightK = lightsOff ? 0 : 1 - day.d;
+  for (const b of BULBS) {
+    const tw = .75 + .25 * Math.sin(realT * 2.2 + b.ph);
+    g.fillStyle = css(mix('#ece4d4', b.c, .35 + .65 * nightK)); g.beginPath(); g.ellipse(b.x, b.y, 4, 5.5, 0, 0, 7); g.fill();
+    ink(g, () => { g.beginPath(); g.ellipse(b.x, b.y, 4, 5.5, 0, 0, 7); }, 1.6);
+    if (nightK > .05) {
+      g.save(); g.globalCompositeOperation = 'lighter';
+      g.fillStyle = radial(g, b.x, b.y, 1, 20, [[0, css(mix(b.c, '#ffffff', .3), .55 * nightK * tw)], [1, css(b.c, 0)]]); g.fillRect(b.x - 20, b.y - 20, 40, 40);
+      g.restore();
+    }
+  }
   if (lampOn) {
     g.save(); g.globalCompositeOperation = 'lighter';
     g.fillStyle = radial(g, 52, 340, 4, 240, [[0, 'rgba(255,190,110,.32)'], [1, 'rgba(255,190,110,0)']]); g.fillRect(0, 100, UW, 700);
@@ -672,9 +919,10 @@ function frame(now) {
     g.save(); g.globalAlpha = .12 * day.d * (1 - rain); g.fillStyle = '#fff0c0';
     g.beginPath(); g.moveTo(140, 610); g.lineTo(400, 610); g.lineTo(430 + shx, 900); g.lineTo(110 + shx, 900); g.closePath(); g.fill(); g.restore();
   }
-  if (A.pose === 'lie') zzz(150, SEAT_Y - 70, 0);
-  if (B.pose === 'lie') zzz(392, SEAT_Y - 70, .5);
+  if (A.name === 'sleep') zzz(196, 350, 0);
+  if (B.name === 'sleep') zzz(352, 350, .5);
   updateHearts(dt, A.name === 'window' && B.name === 'window', 273, SEAT_Y - 150);
+  if (scene) drawPrompt(scene);
 
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(grain.c, 0, 0);
   requestAnimationFrame(frame);
