@@ -315,12 +315,11 @@ function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if (id === 'screen-title') updateCheckpointButtons();
-  // i bagigi della schermata finale girano solo mentre si vedono (e ripartono ogni volta dalla nanna)
-  const bagigi = document.getElementById('win-bagigi');
-  if (bagigi) {
-    const want = id === 'screen-win' ? 'bagigi.html' : 'about:blank';
-    if (bagigi.getAttribute('src') !== want) bagigi.setAttribute('src', want);
-  }
+  // i bagigi (finale e sala giochi) girano solo mentre si vedono, e ripartono ogni volta dalla nanna
+  document.querySelectorAll('iframe[data-src]').forEach(f => {
+    const want = f.closest('.screen').id === id ? f.dataset.src : 'about:blank';
+    if (f.getAttribute('src') !== want) f.setAttribute('src', want);
+  });
 }
 
 // ─── Falò (checkpoint) ───────────────────────────────────────────────────────
@@ -533,7 +532,7 @@ function startGame(fromCheckpoint = false) {
 }
 
 function loadQuestion(id) {
-  const q = gameQuestions[id];
+  const q = getQuestion(id);
   if (!q) { console.error('Domanda non trovata:', id); return; }
   if (typeof stopSnowball === 'function') stopSnowball();
   if (typeof destroyMapGame === 'function') destroyMapGame();
@@ -665,19 +664,27 @@ function renderQuestion(q) {
 // ─── Risposta nascosta (omaggio all'Impossible Quiz) ─────────────────────────
 // Una parola del testo è toccabile: sembra identica alle altre, ma è la risposta giusta.
 
+// Testo della domanda. Per Yatzy si scrive da solo col punteggio da battere, così resta
+// giusto anche se nell'admin si cambia l'obiettivo.
+function questionText(q) {
+  if (q.yatzy) return `Devi fare almeno ${q.yatzy.target || 140} punti`;
+  return q.text;
+}
+
 function renderQuestionText(q) {
+  const text = questionText(q);
   const el = document.getElementById('question-text');
-  el.textContent = q.text;
+  el.textContent = text;
 
   const hidden = q.options && q.options.find(o => o.hidden);
   if (!hidden) return;
 
-  const idx = q.text.toLowerCase().indexOf(hidden.text.toLowerCase());
+  const idx = text.toLowerCase().indexOf(hidden.text.toLowerCase());
   if (idx === -1) return;
 
   const word = document.createElement('span');
   word.className = 'hidden-answer';
-  word.textContent = q.text.slice(idx, idx + hidden.text.length);
+  word.textContent = text.slice(idx, idx + hidden.text.length);
   word.addEventListener('click', () => {
     if (!gameActive) return;
     word.classList.add('found');
@@ -685,7 +692,7 @@ function renderQuestionText(q) {
   });
 
   el.textContent = '';
-  el.append(q.text.slice(0, idx), word, q.text.slice(idx + hidden.text.length));
+  el.append(text.slice(0, idx), word, text.slice(idx + hidden.text.length));
 }
 
 // ─── Puzzle di scacchi ───────────────────────────────────────────────────────
@@ -1055,7 +1062,7 @@ function clearTimer() {
 function updateTimerUI() {
   const bar   = document.getElementById('timer-bar');
   const label = document.getElementById('timer-label');
-  const q     = gameQuestions[currentQuestionId];
+  const q     = getQuestion(currentQuestionId);
   if (!q || !bar) return;
 
   const pct = (timeLeft / q.timer) * 100;
@@ -1216,7 +1223,7 @@ function arcadeList() {
   MINIGAMES.forEach(mg => {
     Object.entries(gameQuestions || {}).forEach(([id, q]) => {
       if (!q[mg.key]) return;
-      const title = (mg.key === 'pokemon' && q.pokemon.name) || q.text || mg.name;
+      const title = (mg.key === 'pokemon' && q.pokemon.name) || questionText(q.yatzy && arcadeLevel !== 'normale' ? questionAtLevel(q, arcadeLevel) : q) || mg.name;
       list.push({ id, mg, title });
     });
   });
@@ -1235,6 +1242,7 @@ function showArcade(wonId = null) {
   renderTitleCollection();
   updateCheckpointButtons();
 
+  renderArcadeLevels();
   const done = arcadeDone();
   const box = document.getElementById('arcade-list');
   box.innerHTML = '';
@@ -1261,9 +1269,78 @@ function showArcade(wonId = null) {
     box.appendChild(btn);
   }
 
+  // La casetta dei bagigi (bagigi.html): non è una domanda, quindi non sta in MINIGAMES
+  {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'arcade-item arcade-bagigi';
+    btn.innerHTML = `<span class="arcade-emoji">🥜</span>
+      <span class="arcade-text"><small>La casetta</small><span>I bagigi</span></span>
+      <span class="arcade-check"></span>`;
+    btn.addEventListener('click', () => showScreen('screen-bagigi'));
+    box.appendChild(btn);
+  }
+
   showScreen('screen-arcade');
   const won = box.querySelector('.just-won');
   if (won) won.scrollIntoView({ block: 'center' });
+}
+
+// ─── Difficoltà in sala giochi ───────────────────────────────────────────────
+// Facile / Normale / Difficile si sceglie in cima alla sala giochi e vale per tutti i
+// minigiochi. Normale è il gioco com'è; le altre due ritoccano una copia della domanda.
+const ARCADE_LEVEL_KEY = 'badnews_arcade_level';
+const ARCADE_LEVELS = [['facile', '🌱 Facile'], ['normale', '🙂 Normale'], ['difficile', '🔥 Difficile']];
+let arcadeLevel = 'normale';
+try { arcadeLevel = localStorage.getItem(ARCADE_LEVEL_KEY) || 'normale'; } catch (e) {}
+let arcadeVariant = null; // { id, level, q }
+
+function getQuestion(id) {
+  const q = gameQuestions && gameQuestions[id];
+  if (!q || arcadeId !== id || arcadeLevel === 'normale') return q;
+  if (!arcadeVariant || arcadeVariant.id !== id || arcadeVariant.level !== arcadeLevel) {
+    arcadeVariant = { id, level: arcadeLevel, q: questionAtLevel(q, arcadeLevel) };
+  }
+  return arcadeVariant.q;
+}
+
+function questionAtLevel(q0, level) {
+  const q = JSON.parse(JSON.stringify(q0));
+  const easy = level === 'facile';
+  // più tempo, o meno, dove c'è il timer (mappa, ordine, scacchi…)
+  if (q.timer) q.timer = Math.max(10, Math.round(q.timer * (easy ? 1.5 : 0.6)));
+  if (q.snowball)   q.snowball.difficulty = level;
+  if (q.guillotine) q.guillotine.difficulty = level;
+  if (q.yatzy) {
+    const t = q.yatzy.target || 140;
+    q.yatzy.target = Math.round(t * (easy ? 0.8 : 1.2) / 10) * 10;
+  }
+  if (q.map && q.map.radius) q.map.radius = Math.round(q.map.radius * (easy ? 3 : 0.4));
+  // palestra: allenatori di 2 livelli sotto e distratti, oppure 1 sopra e sempre con la mossa migliore
+  const trainers = q.pokemon && q.pokemon.data && q.pokemon.data.trainers;
+  if (trainers) Object.values(trainers).forEach(tr => {
+    (tr.team || []).forEach(m => { m.level = Math.max(2, m.level + (easy ? -2 : 1)); });
+    tr.smart = easy ? 0.3 : 1;
+  });
+  return q;
+}
+
+function renderArcadeLevels() {
+  const box = document.getElementById('arcade-levels');
+  if (!box) return;
+  box.innerHTML = '';
+  ARCADE_LEVELS.forEach(([key, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'arcade-level' + (key === arcadeLevel ? ' active' : '');
+    b.textContent = label;
+    b.addEventListener('click', () => {
+      arcadeLevel = key;
+      try { localStorage.setItem(ARCADE_LEVEL_KEY, key); } catch (e) {}
+      showArcade();
+    });
+    box.appendChild(b);
+  });
 }
 
 function startArcadeGame(id) {
@@ -1303,6 +1380,7 @@ function arcadeWon() {
 function initArcade() {
   document.getElementById('btn-arcade').addEventListener('click', () => { getAudioCtx(); showArcade(); });
   document.getElementById('btn-arcade-back').addEventListener('click', () => showScreen('screen-title'));
+  document.getElementById('btn-bagigi-back').addEventListener('click', () => showArcade());
   document.getElementById('btn-gameover-arcade').addEventListener('click', () => showArcade());
 
   // Passaggio segreto: tenere premuto il 💘 del titolo per 2 secondi

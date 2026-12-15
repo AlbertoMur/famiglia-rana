@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&family=Permanent+Marker&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-  <link rel="stylesheet" href="style.css?v=e658df6b" />
+  <link rel="stylesheet" href="style.css?v=67a813d4" />
 </head>
 <body>
 
@@ -143,7 +143,7 @@
     <div class="win-box">
       <!-- Al posto della foto: la stanza dei bagigi (bagigi.html), si carica quando si vince -->
       <div class="polaroid-photo bagigi-photo">
-        <iframe id="win-bagigi" title="Bagigi" src="about:blank"></iframe>
+        <iframe id="win-bagigi" title="Bagigi" src="about:blank" data-src="bagigi.html"></iframe>
       </div>
       <h2>Hai vinto!</h2>
       <p id="win-message">Al primo di tanti anni insieme, ti amo</p>
@@ -157,9 +157,16 @@
     <div class="arcade-box">
       <h2>🎮 Sala giochi</h2>
       <p class="arcade-sub">Rigioca quello che vuoi: qui non si perde niente.</p>
+      <div id="arcade-levels" class="arcade-levels" aria-label="Difficoltà"></div>
       <div id="arcade-list"></div>
       <button type="button" id="btn-arcade-back" class="btn-arcade-back">← Indietro</button>
     </div>
+  </div>
+
+  <!-- ── La casetta dei bagigi a tutto schermo, dalla sala giochi ── -->
+  <div id="screen-bagigi" class="screen">
+    <iframe id="arcade-bagigi" title="Bagigi" src="about:blank" data-src="bagigi.html"></iframe>
+    <button type="button" id="btn-bagigi-back" class="btn-bagigi-back">← Sala giochi</button>
   </div>
 
   <!-- Codice per aprire la sala giochi prima di aver vinto (tieni premuto il 💘) -->
@@ -194,10 +201,10 @@
   <script src="questions.js"></script>
   <!-- Tappe del viaggio finale: solo in locale (online sono dentro questions.enc.js) -->
   <script src="timeline-data.js"></script>
-  <script src="questions.enc.js?v=ab804998"></script>
+  <script src="questions.enc.js?v=9f8bdb7d"></script>
   <!-- Regole degli scacchi per le domande "♟ Scacchi" -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-  <script src="game.js?v=9c52e961"></script>
+  <script src="game.js?v=ed974f93"></script>
   <script src="snowball.js?v=59f93fdd"></script>
   <script src="order.js?v=9d3167ee"></script>
   <!-- Mappe per le domande "🗺️ Dove eravamo?" -->
