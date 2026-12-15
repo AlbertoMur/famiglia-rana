@@ -1152,15 +1152,6 @@ function showWin() {
   clearCheckpoint(); // partita finita: il falò si spegne
   unlockArcade();    // da ora la sala giochi è aperta
   playVictory();
-  // Personalizza messaggio vittoria se si ha la lettera segreta
-  const winMsg = document.getElementById('win-message');
-  if (winMsg) {
-    if (hasItem('lettera')) {
-      winMsg.textContent = 'Hai trovato la lettera segreta e completato il percorso del cuore. Sei arrivato fino in fondo — proprio come nella vita reale. Buon anniversario! 💌';
-    } else {
-      winMsg.textContent = 'Lo sapevo che ci conoscevi bene. Grazie per esserci — ogni giorno con te è un\'avventura. Buon anniversario! 🎉';
-    }
-  }
   // Prima il nostro viaggio sulla mappa, poi la polaroid con i coriandoli
   if (journeyAvailable()) {
     playJourney(() => { showScreen('screen-win'); launchConfetti(); });
