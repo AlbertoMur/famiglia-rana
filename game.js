@@ -1068,10 +1068,9 @@ const GAMEOVER_MESSAGES = [
   'Ahia. Questa me la segno.',
   'Sicuro sicuro? Perché io no.',
   'Ne riparliamo a cena.',
-  'Sbagliato. Ti voglio bene lo stesso. Credo.',
-  'Stanotte il divano ti aspetta.',
+  'Sbagliato. Ti voglio bene lo stesso.',
   'Ok, ricominciamo e facciamo finta di niente.',
-  'Questa risposta finisce dritta nel diario.'
+  'Stasera per punizione si cena al BK.'
 ];
 
 const TIMEOUT_MESSAGES = [
@@ -1111,9 +1110,7 @@ const YATZY_MESSAGES = [
 ];
 
 const GUILLOTINE_MESSAGES = [
-  'Ci hai rimesso il tricorno.',
-  'Il boia ringrazia per la puntualità.',
-  'Savvy? Evidentemente no.'
+  'Il boia ringrazia per la puntualità.'
 ];
 
 const POKEMON_MESSAGES = [

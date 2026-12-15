@@ -87,6 +87,34 @@ const PK_MOVES = {
   tappo:        { name: 'TAPPO',        type: 'NORMALE', power: 60, acc: 90,  pp: 20 },
   bollicine:    { name: 'BOLLICINE',    type: 'ACQUA',   power: 45, acc: 100, pp: 25 },
   brut:         { name: 'BRUT',         type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'foe',  stat: 'def', stages: -1 } },
+  // FRA
+  trapunto:     { name: 'TRAPUNTO',     type: 'ACCIAIO', power: 45, acc: 100, pp: 25 },
+  zigzag:       { name: 'ZIGZAG',       type: 'NORMALE', power: 55, acc: 90,  pp: 20 },
+  orlo:         { name: 'ORLO',         type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'self', stat: 'def', stages: 1 } },
+  massaggio:    { name: 'MASSAGGIO',    type: 'NORMALE', power: 35, acc: 100, pp: 25, drain: 0.5 },
+  tecar:        { name: 'TECAR',        type: 'FUOCO',   power: 50, acc: 100, pp: 20 }, // la tecarterapia scalda
+  scrocchio:    { name: 'SCROCCHIO',    type: 'NORMALE', power: 60, acc: 85,  pp: 15 },
+  kinesio:      { name: 'KINESIO',      type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'self', stat: 'def', stages: 1 } },
+  quattromotion:{ name: '4MOTION',      type: 'NORMALE', power: 50, acc: 100, pp: 25 },
+  dieselgate:   { name: 'DIESELGATE',   type: 'FUOCO',   power: 60, acc: 90,  pp: 15, recoil: 0.25 },
+  fendinebbia:  { name: 'FENDINEBBIA',  type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'foe',  stat: 'atk', stages: -1 } },
+  // La squadra di FIAMMI
+  aria:         { name: 'ARIA',         type: 'VOLANTE', power: 55, acc: 100, pp: 20 }, // l'aria d'opera
+  fortissimo:   { name: 'FORTISSIMO',   type: 'NORMALE', power: 65, acc: 90,  pp: 15 },
+  crescendo:    { name: 'CRESCENDO',    type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'self', stat: 'atk', stages: 1 } },
+  pianissimo:   { name: 'PIANISSIMO',   type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'foe',  stat: 'atk', stages: -1 } },
+  nevefresca:   { name: 'NEVE FRESCA',  type: 'ACQUA',   power: 55, acc: 100, pp: 20 },
+  slalom:       { name: 'SLALOM',       type: 'NORMALE', power: 50, acc: 100, pp: 25 },
+  lamina:       { name: 'LAMINA',       type: 'ACCIAIO', power: 45, acc: 100, pp: 25 },
+  spazzaneve:   { name: 'SPAZZANEVE',   type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'self', stat: 'def', stages: 1 } },
+  tagliocarta:  { name: 'TAGLIOCARTA',  type: 'ERBA',    power: 55, acc: 100, pp: 20 },
+  mattone:      { name: 'MATTONE',      type: 'NORMALE', power: 65, acc: 85,  pp: 15 }, // un libro mattone
+  rilegatura:   { name: 'RILEGATURA',   type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'self', stat: 'def', stages: 1 } },
+  spoiler:      { name: 'SPOILER',      type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'foe',  stat: 'atk', stages: -1 } },
+  flambe:       { name: 'FLAMBÉ',       type: 'FUOCO',   power: 60, acc: 100, pp: 20 },
+  trestelle:    { name: 'TRE STELLE',   type: 'NORMALE', power: 65, acc: 90,  pp: 15 },
+  impiatto:     { name: 'IMPIATTO',     type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'self', stat: 'atk', stages: 1 } },
+  porzioncina:  { name: 'PORZIONCINA',  type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'foe',  stat: 'atk', stages: -1 } }, // resti a stomaco vuoto
 };
 
 // Strumenti dello zaino (heal: PS recuperati)
@@ -96,7 +124,77 @@ const PK_ITEMS = {
 };
 
 const PK_SPECIES = {
-  // ── Squadra del giocatore ──
+  // ── Squadra di FIAMMI ──
+  // La bacchetta del direttore d'orchestra, col manico di sughero e le note che volano
+  bacchetta: {
+    name: 'BACCHETTA', types: ['VOLANTE'], base: { hp: 45, atk: 60, def: 45, spd: 70 },
+    moves: ['aria', 'fortissimo', 'crescendo', 'pianissimo'],
+    sprite: { w: 28, h: 28, pal: { a: '#d8a868', b: '#9a6a38', s: '#c0c0c8', n: '#5060c0' }, shapes: [
+      ['p', [[11, 14], [23, 2], [25, 4], [13, 16]], 'w'],
+      ['p', [[10, 13], [12, 11], [16, 15], [14, 17]], 's'],
+      ['e', 9.5, 19.5, 6.5, 7.5, 'a', { rot: -0.785 }],
+      ['r', 7, 17, 2, 2, 'k'], ['r', 11, 17, 2, 2, 'k'], ['px', 7, 17, 'w'], ['px', 11, 17, 'w'],
+      ['l', 8, 21, 11, 21, 'k'], ['px', 7, 20, 'k'], ['px', 12, 20, 'k'],
+      ['e', 20, 21, 1.6, 1.2, 'n', { shade: false }], ['l', 21, 21, 21, 15, 'n'], ['l', 21, 15, 23, 16, 'n'],
+      ['e', 24.5, 12, 1.4, 1.1, 'n', { shade: false }], ['l', 25, 12, 25, 8, 'n'],
+    ] },
+  },
+  // Gli sci da slalom VÖLKL RACETIGER SL: giallo fluo, logo nero in punta, SL rosso
+  volkl: {
+    name: 'VÖLKL SL', types: ['ACQUA'], base: { hp: 50, atk: 60, def: 45, spd: 65 },
+    moves: ['nevefresca', 'slalom', 'lamina', 'spazzaneve'],
+    sprite: { w: 28, h: 28, pal: { a: '#d8f020', b: '#a0b414', o: '#76862c', g: '#404048', r: '#e83020', c: '#eef4fc' }, shapes: [
+      ['e', 14, 25.5, 12, 2.5, 'c', { shade: false }],
+      ['r', 7, 4, 5, 22, 'a'], ['e', 9.5, 4, 2.5, 3, 'a'],
+      ['r', 16, 4, 5, 22, 'a'], ['e', 18.5, 4, 2.5, 3, 'a'],
+      ['r', 7, 21, 5, 5, 'o'], ['r', 16, 21, 5, 5, 'o'],
+      ['l', 8, 2, 10, 4, 'k'], ['l', 10, 2, 8, 4, 'k'], ['l', 17, 2, 19, 4, 'k'], ['l', 19, 2, 17, 4, 'k'],
+      ['r', 8, 6, 3, 3, 'w'], ['r', 17, 6, 3, 3, 'w'],
+      ['r', 9, 7, 2, 2, 'k'], ['r', 18, 7, 2, 2, 'k'],
+      ['l', 9, 10, 10, 10, 'k'], ['l', 18, 10, 19, 10, 'k'],
+      ['r', 6, 12, 7, 3, 'g'], ['r', 15, 12, 7, 3, 'g'],
+      ['r', 9, 16, 2, 1, 'k'], ['r', 9, 18, 2, 1, 'k'], ['r', 9, 20, 2, 1, 'k'], ['r', 9, 22, 2, 1, 'k'],
+      ['r', 18, 16, 2, 1, 'k'], ['r', 18, 18, 2, 1, 'k'], ['r', 18, 20, 2, 1, 'k'], ['r', 18, 22, 2, 1, 'k'],
+      ['r', 7, 18, 1, 2, 'r'], ['r', 16, 18, 1, 2, 'r'],
+    ] },
+  },
+  // Una libreria piena di libri
+  libraccio: {
+    name: 'LIBRERIA', types: ['ERBA'], base: { hp: 65, atk: 50, def: 65, spd: 35 },
+    moves: ['tagliocarta', 'mattone', 'rilegatura', 'spoiler'],
+    sprite: { w: 28, h: 28, pal: { a: '#a06a3a', b: '#6a4220', f: '#c88a50', r: '#d83040', u: '#3a6ad0', v: '#3aa050', y: '#e8c030', p: '#9050c0', c: '#f0e8d0' }, shapes: [
+      ['r', 4, 1, 20, 25, 'a'],
+      ['r', 6, 8, 16, 16, 'b', { shade: false }],
+      ['r', 10, 3, 2, 2, 'k'], ['r', 16, 3, 2, 2, 'k'], ['px', 10, 3, 'w'], ['px', 16, 3, 'w'],
+      ['l', 12, 6, 15, 6, 'k'], ['px', 11, 5, 'k'], ['px', 16, 5, 'k'],
+      ['r', 6, 9, 2, 4, 'r'], ['r', 8, 10, 2, 3, 'u'], ['r', 10, 9, 2, 4, 'y'], ['r', 12, 9, 1, 4, 'v'], ['r', 13, 10, 2, 3, 'p'], ['r', 15, 9, 2, 4, 'r'],
+      ['p', [[17, 12], [19, 9], [20, 10], [18, 12]], 'u'],
+      ['r', 6, 13, 16, 1, 'f'],
+      ['r', 6, 14, 3, 4, 'v'], ['r', 9, 15, 2, 3, 'r'], ['r', 11, 14, 2, 4, 'u'], ['r', 13, 14, 2, 4, 'c'], ['r', 15, 15, 2, 3, 'y'], ['r', 17, 14, 3, 4, 'p'], ['r', 20, 14, 2, 4, 'r'],
+      ['r', 6, 18, 16, 1, 'f'],
+      ['r', 6, 19, 2, 5, 'u'], ['r', 8, 20, 2, 4, 'y'], ['r', 10, 19, 3, 5, 'r'], ['r', 13, 20, 2, 4, 'v'], ['r', 15, 19, 2, 5, 'p'],
+      ['r', 17, 21, 5, 3, 'c'], ['l', 17, 22, 21, 22, 'r'],
+      ['r', 4, 26, 3, 1, 'b'], ['r', 21, 26, 3, 1, 'b'],
+    ] },
+  },
+  // Il ristorante stellato: la cloche d'argento con le tre stelle
+  stellato: {
+    name: 'STELLATO', types: ['FUOCO'], base: { hp: 55, atk: 65, def: 50, spd: 45 },
+    moves: ['flambe', 'trestelle', 'impiatto', 'porzioncina'],
+    sprite: { w: 28, h: 28, pal: { a: '#d0d4dc', b: '#8890a0', y: '#f0c020', c: '#e4e4ec' }, shapes: [
+      ['p', [[3, 21], [4, 15], [7, 10.5], [11, 8.5], [14, 8], [17, 8.5], [21, 10.5], [24, 15], [25, 21]], 'a'],
+      ['e', 14, 7, 2, 1.5, 'b'],
+      ['r', 2, 20, 24, 2, 'b'],
+      ['e', 14, 24, 13, 2.5, 'w'], ['e', 14, 24, 10, 1.4, 'c', { shade: false }],
+      ['l', 6, 16, 8, 12, 'w'],
+      ['r', 10, 13, 2, 2, 'k'], ['r', 16, 13, 2, 2, 'k'], ['px', 10, 13, 'w'], ['px', 16, 13, 'w'],
+      ['l', 12, 17, 15, 17, 'k'], ['px', 11, 16, 'k'], ['px', 16, 16, 'k'],
+      ['px', 6, 5, 'y'], ['px', 5, 5, 'y'], ['px', 7, 5, 'y'], ['px', 6, 4, 'y'], ['px', 6, 6, 'y'],
+      ['px', 14, 2, 'y'], ['px', 13, 2, 'y'], ['px', 15, 2, 'y'], ['px', 14, 1, 'y'], ['px', 14, 3, 'y'],
+      ['px', 22, 5, 'y'], ['px', 21, 5, 'y'], ['px', 23, 5, 'y'], ['px', 22, 4, 'y'], ['px', 22, 6, 'y'],
+    ] },
+  },
+  // ── Vecchia squadra (non più usata) ──
   ranella: {
     name: 'RANELLA', types: ['ACQUA'], base: { hp: 55, atk: 50, def: 55, spd: 50 },
     moves: ['bollaraggio', 'azione', 'ruggito', 'rafforzatore'],
@@ -401,6 +499,60 @@ const PK_SPECIES = {
       ['l', 11, 22, 14, 22, 'k'],
     ] },
   },
+
+  // ── Le creature di FRA ──
+  // Macchina da cucire con rocchetto di filo rosso
+  sartina: {
+    name: 'SARTINA', types: ['ACCIAIO'], base: { hp: 45, atk: 55, def: 60, spd: 55 },
+    moves: ['trapunto', 'zigzag', 'orlo'],
+    sprite: { w: 28, h: 28, pal: { a: '#9cd8c8', b: '#5a9a8a', r: '#d83040', f: '#c89a60', p: '#f490a8' }, shapes: [
+      ['r', 2, 21, 24, 5, 'a'],
+      ['r', 17, 8, 7, 14, 'a'],
+      ['r', 4, 6, 20, 8, 'a'],
+      ['r', 4, 6, 6, 11, 'a'],
+      ['r', 3, 20, 10, 1, 'p'],
+      ['l', 7, 17, 7, 19, 'k'], ['r', 5, 19, 4, 1, 'k'],
+      ['e', 24.5, 10, 2.3, 3.5, 'b', { ol: true }], ['px', 24, 10, 'k'],
+      ['r', 13, 2, 4, 4, 'r'], ['l', 12, 2, 17, 2, 'f'], ['l', 12, 5, 17, 5, 'f'],
+      ['l', 12, 4, 8, 7, 'r'], ['l', 8, 7, 7, 16, 'r'],
+      ['r', 12, 8, 2, 2, 'k'], ['r', 18, 8, 2, 2, 'k'], ['px', 12, 8, 'w'], ['px', 18, 8, 'w'],
+      ['l', 14, 11, 17, 11, 'k'], ['px', 13, 10, 'k'], ['px', 18, 10, 'k'],
+      ['l', 4, 23, 24, 23, 'b'],
+    ] },
+  },
+  // Il lettino del fisioterapista, con asciugamano e kinesio tape
+  lettino: {
+    name: 'LETTINO', types: ['NORMALE'], base: { hp: 70, atk: 45, def: 60, spd: 30 },
+    moves: ['massaggio', 'tecar', 'scrocchio', 'kinesio'],
+    sprite: { w: 28, h: 28, pal: { a: '#5a8ad0', b: '#2e5a9c', s: '#b0b4bc', o: '#f06090' }, shapes: [
+      ['r', 5, 16, 2, 10, 's'], ['r', 21, 16, 2, 10, 's'], ['l', 6, 22, 22, 22, 's'],
+      ['r', 4, 25, 4, 1, 'k'], ['r', 20, 25, 4, 1, 'k'],
+      ['r', 2, 10, 24, 7, 'a'],
+      ['e', 5.5, 10.5, 2, 0.9, 'b', { shade: false }],
+      ['r', 17, 7, 8, 3, 'w', { ol: true }], ['l', 18, 8, 24, 8, 's'],
+      ['l', 3, 15, 7, 11, 'o'], ['l', 4, 16, 8, 12, 'o'],
+      ['r', 10, 12, 2, 2, 'k'], ['r', 16, 12, 2, 2, 'k'], ['px', 10, 12, 'w'], ['px', 16, 12, 'w'],
+      ['l', 12, 15, 15, 15, 'k'], ['px', 11, 14, 'k'], ['px', 16, 14, 'k'],
+    ] },
+  },
+  // Il SUV di FRA, visto di fronte
+  tiguan: {
+    name: 'TIGUAN', types: ['ACCIAIO'], base: { hp: 60, atk: 60, def: 65, spd: 50 },
+    moves: ['quattromotion', 'dieselgate', 'fendinebbia', 'clacson'],
+    sprite: { w: 28, h: 28, pal: { a: '#b8c0c8', b: '#7c8690', g: '#3a4048', y: '#f8f0b0' }, shapes: [
+      ['r', 3, 21, 5, 5, 'k'], ['r', 20, 21, 5, 5, 'k'],
+      ['p', [[6, 5], [22, 5], [25, 13], [3, 13]], 'a'],
+      ['r', 2, 13, 24, 9, 'a'],
+      ['r', 0, 11, 3, 2, 'a', { ol: true }], ['r', 25, 11, 3, 2, 'a', { ol: true }],
+      ['p', [[7.5, 6.5], [20.5, 6.5], [23, 12], [5, 12]], 'g', { shade: false }],
+      ['e', 11, 9.5, 1.8, 2, 'w', { shade: false }], ['e', 17, 9.5, 1.8, 2, 'w', { shade: false }],
+      ['r', 11, 9, 1, 2, 'k'], ['r', 17, 9, 1, 2, 'k'],
+      ['r', 3, 14, 6, 2, 'y', { shade: false }], ['r', 19, 14, 6, 2, 'y', { shade: false }],
+      ['r', 10, 14, 8, 3, 'g'], ['e', 14, 15.5, 1.6, 1.6, 'w', { shade: false }], ['px', 14, 15, 'g'],
+      ['l', 10, 19, 18, 19, 'k'], ['px', 9, 18, 'k'], ['px', 19, 18, 'k'],
+      ['r', 11, 20, 6, 2, 'w', { ol: true }],
+    ] },
+  },
 };
 
 // Sprite degli allenatori (palette per allenatore: a = pelle, b = vestiti)
@@ -610,6 +762,36 @@ const PK_SPRITES = {
     ['p', [[24, 31.5], [32, 31.5], [31.3, 32.8], [24.7, 32.8]], 'm'],
     ['l', 26, 34, 30, 34, 'r'],
   ] },
+  // FRA (dalla foto): capelli lunghi castani con la riga in mezzo, pile grigio chiaro
+  // con le cerniere arancioni e la taschina verde sul braccio
+  fra: { w: 56, h: 56, pal: { a: '#d4d8d8', b: '#a4acac', s: '#f0c8a8', t: '#e2b090', u: '#c89070', h: '#4a2c1c', g: '#2c180c', i: '#7a4a2c', n: '#5a7a50', o: '#e8a030', c: '#f0a090', r: '#c86060', m: '#f8f8f8' }, shapes: [
+    ['e', 28, 22, 14, 16, 'h'],
+    ['p', [[5, 56], [8, 46], [18, 40], [38, 40], [48, 46], [51, 56]], 'a'],
+    ['l', 14, 43, 12, 56, 'b'], ['l', 42, 43, 44, 56, 'b'],
+    ['r', 43, 47, 6, 8, 'n'], ['l', 46, 48, 46, 54, 'o'],
+    ['r', 24, 33, 8, 8, 's'],
+    ['p', [[22, 39], [34, 39], [28, 46]], 's'],
+    ['l', 21, 39, 28, 47, 'n'], ['l', 35, 39, 28, 47, 'n'],
+    ['l', 28, 47, 28, 56, 'n'], ['r', 27, 49, 2, 3, 'o'],
+    ['e', 28, 25, 9.5, 12, 's'],
+    ['e', 28, 33.5, 6.5, 3.4, 't'],
+    ['e', 28, 32.5, 7.2, 3.4, 's'],
+    ['p', [[18, 27], [17.5, 14], [21, 8.5], [28, 6.5], [35, 8.5], [38.5, 14], [38, 27], [35.5, 15], [30, 10], [28, 8.5], [26, 10], [20.5, 15]], 'h'],
+    ['p', [[18, 20], [15, 32], [13, 44], [16, 52], [20, 48], [19.5, 36], [19.5, 26]], 'h'],
+    ['p', [[38, 20], [41, 32], [43, 44], [40, 52], [36, 48], [36.5, 36], [36.5, 26]], 'h'],
+    ['l', 17, 28, 15, 44, 'g'], ['l', 39, 28, 41, 44, 'g'],
+    ['l', 25, 9, 20, 17, 'g'], ['l', 31, 9, 36, 17, 'g'], ['l', 28, 7, 28, 9, 'g'],
+    ['l', 26, 7, 23, 9, 'i'], ['l', 30, 7, 33, 9, 'i'],
+    ['l', 20, 20, 24, 19, 'g'], ['l', 32, 19, 36, 20, 'g'], ['l', 21, 19, 23, 19, 'g'], ['l', 33, 19, 35, 19, 'g'],
+    ['r', 21, 23, 4, 2, 'w'], ['r', 31, 23, 4, 2, 'w'],
+    ['r', 22, 23, 2, 2, 'g'], ['r', 32, 23, 2, 2, 'g'],
+    ['l', 20, 22, 25, 22, 'k'], ['l', 31, 22, 36, 22, 'k'],
+    ['l', 28, 25, 28, 28, 't'], ['px', 27, 29, 't'], ['px', 29, 29, 't'],
+    ['r', 20, 28, 2, 1, 'c'], ['r', 34, 28, 2, 1, 'c'],
+    ['p', [[23.5, 31], [32.5, 31], [31, 33.5], [28, 34.5], [25, 33.5]], 'k'],
+    ['p', [[24.5, 31.5], [31.5, 31.5], [30.8, 32.6], [25.2, 32.6]], 'm'],
+    ['l', 26, 34, 30, 34, 'r'],
+  ] },
   badge_calice: { w: 20, h: 20, pal: { a: '#f0d040', b: '#b08020', v: '#a01838' }, shapes: [
     ['e', 10, 10, 8.5, 8.5, 'a', { ol: true }],
     ['p', [[6, 4], [14, 4], [13.5, 8], [10, 11], [6.5, 8]], 'v', { shade: false, ol: true }],
@@ -619,10 +801,10 @@ const PK_SPRITES = {
 
 const PK_TRAINERS = {
   jerry: {
-    title: 'ALLENATORE', name: 'JERRY', sprite: 'jerry', smart: 0.5, // oppure sprite: 'jerry_piumino'
+    title: 'ALLENATORE', name: 'JERRY', sprite: 'jerry', smart: 0.85, // oppure sprite: 'jerry_piumino'
     intro: 'Ehi! Per arrivare dal capopalestra devi prima passare da me!',
     defeat: 'Pazienza, tanto mi resta la NASPI.',
-    team: [{ species: 'cimolai', level: 8 }, { species: 'mojito', level: 8 }, { species: 'naspi', level: 8 }, { species: 'cartamagic', level: 9 }],
+    team: [{ species: 'cimolai', level: 9 }, { species: 'mojito', level: 9 }, { species: 'naspi', level: 9 }, { species: 'cartamagic', level: 10 }],
   },
   merlo: {
     title: 'ECOLOGISTA', name: 'MERLO', sprite: 'ilmerlo', smart: 0.6,
@@ -639,29 +821,29 @@ const PK_TRAINERS = {
     items: { superpozione: 1 },
   },
   marchi: {
-    title: 'CAPOPALESTRA', name: 'DOTT. MARCHI', sprite: 'marchi', smart: 0.75,
+    title: 'CAPOPALESTRA', name: 'DOTT. MARCHI', sprite: 'marchi', smart: 0.85,
     intro: 'Benvenuta nella mia CANTINA. Io sono il DOTT. MARCHI. Vediamo se hai il palato per una vera degustazione!',
     defeat: 'Notevole. Finale lungo, retrogusto di vittoria. Ti sei meritata la MEDAGLIA CALICE!',
-    team: [{ species: 'barolo', level: 11 }, { species: 'petrus', level: 11 }, { species: 'krug', level: 11 }, { species: 'romanee', level: 12 }],
+    team: [{ species: 'barolo', level: 12 }, { species: 'petrus', level: 12 }, { species: 'krug', level: 12 }, { species: 'romanee', level: 13 }],
     items: { superpozione: 1 },
   },
   // ── Avventura (versione B) ──
   // Il MERLO capopalestra della PALESTRA SCINTILLA
   merlo_capo: {
-    title: 'CAPOPALESTRA', name: 'MERLO', sprite: 'ilmerlo', smart: 0.7,
+    title: 'CAPOPALESTRA', name: 'MERLO', sprite: 'ilmerlo', smart: 0.85,
     intro: 'Benvenuta nella PALESTRA SCINTILLA! Io sono il MERLO: qui l\'energia è tutta rinnovabile. Vediamo se reggi il voltaggio!',
     defeat: 'Vabbè, ci bevo su. Tanto la birra è a chilometro zero. Ecco la MEDAGLIA SCINTILLA!',
     after: 'Torna quando vuoi, ti offro una birra. Spillata col fotovoltaico.',
-    team: [{ species: 'birra', level: 11 }, { species: 'merlo', level: 11 }, { species: 'pannello', level: 11 }, { species: 'dolphin', level: 12 }],
+    team: [{ species: 'birra', level: 12 }, { species: 'merlo', level: 12 }, { species: 'pannello', level: 12 }, { species: 'dolphin', level: 13 }],
     items: { superpozione: 1 },
   },
-  // Segnaposto della PALESTRA CANTINA
-  gino: {
-    title: 'CAMERIERE', name: 'GINO', sprite: 'trainer', pal: { b: '#303030' }, smart: 0.6,
-    intro: 'Ha prenotato? No? Allora deve passare da me!',
-    defeat: 'Le porto il conto… ah no, ha vinto lei.',
-    after: 'Il DOTT. MARCHI la aspetta in fondo. Non chieda la carta dei vini: la sa a memoria.',
-    team: [{ species: 'spinotto', level: 9 }, { species: 'bulbolux', level: 9 }],
+  // FRA, prima del DOTT. MARCHI nella PALESTRA CANTINA
+  fra: {
+    title: 'FISIOTERAPISTA', name: 'FRA', sprite: 'fra', smart: 0.85,
+    intro: 'Prima del DOTT. MARCHI ci vuole un controllo posturale! Stenditi sul lettino!',
+    defeat: 'Ahia, che contrattura! Hai vinto tu.',
+    after: 'Il DOTT. MARCHI ti aspetta in fondo. Schiena dritta mentre degusti!',
+    team: [{ species: 'sartina', level: 10 }, { species: 'lettino', level: 10 }, { species: 'tiguan', level: 11 }],
   },
 };
 
@@ -676,6 +858,7 @@ const PK_LOOKS = {
   infermiera:  { style: 'long',  hair: '#f088b0', skin: '#f8d0b0', shirt: '#f8f8f8', pants: '#f8f8f8' },
   guida:       { style: 'short', hair: '#303030', skin: '#e8b890', shirt: '#4878d0', pants: '#2a2a3a' },
   cameriere:   { style: 'short', hair: '#202020', skin: '#f0c0a0', shirt: '#f8f8f8', pants: '#202020' },
+  fra:         { style: 'long',  hair: '#4a2c1c', skin: '#f0c8a8', shirt: '#d4d8d8', pants: '#2a2a3a' },
   ragazzo:     { style: 'cap',   hair: '#a06030', skin: '#f0c0a0', shirt: '#58a848', pants: '#3a4a7a', cap: '#e04040', capTop: '#e04040' },
   signora:     { style: 'long',  hair: '#c8c8c8', skin: '#f0c8a8', shirt: '#9060c0', pants: '#5a3a80' },
   escursionista: { style: 'short', hair: '#704020', skin: '#e0b088', shirt: '#c07030', pants: '#505a30', beard: true },
@@ -779,7 +962,7 @@ const PK_MAPS = {
       { x: 8, y: 10, text: 'PALESTRA SCINTILLA\nCapopalestra: MERLO' },
     ],
     npcs: [
-      { x: 2, y: 9, dir: 'right', look: 'guida', text: 'Ciao, futura campionessa! Il MERLO usa creature ELETTRO e VOLANTE, più una BIRRA. CIUFFETTO regge bene l\'elettricità, RANELLA un po\' meno!' },
+      { x: 2, y: 9, dir: 'right', look: 'guida', text: 'Ciao, futura campionessa! Il MERLO usa creature ELETTRO e VOLANTE, più una BIRRA. LIBRERIA regge bene l\'elettricità, BACCHETTA e VÖLKL SL un po\' meno!' },
       { x: 7, y: 6, dir: 'left', trainer: 'jerry', look: 'jerry', sight: 4 },
       { x: 4, y: 2, dir: 'down', trainer: 'merlo_capo', look: 'merlo', leader: true },
     ],
@@ -926,7 +1109,7 @@ const PK_MAPS = {
     ],
     npcs: [
       { x: 7, y: 9, dir: 'left', look: 'guida', text: 'Ehi! Il DOTT. MARCHI ha vini di ogni tipo: FUOCO, ACQUA, ERBA… Porta una squadra varia e qualche pozione!' },
-      { x: 2, y: 7, dir: 'right', trainer: 'gino', look: 'cameriere', sight: 4 },
+      { x: 2, y: 7, dir: 'right', trainer: 'fra', look: 'fra', sight: 4 },
       { x: 4, y: 2, dir: 'down', trainer: 'marchi', look: 'marchi', leader: true },
     ],
   },
@@ -939,7 +1122,7 @@ const PK_GYMS = {
     badge: { name: 'MEDAGLIA CALICE', sprite: 'badge_calice' },
     player: {
       name: 'FIAMMI', sprite: 'fiammi_back', // di schiena, come la giocatrice in Cristallo
-      team: [{ species: 'ranella', level: 16 }, { species: 'fiammino', level: 16 }, { species: 'ciuffetto', level: 17 }],
+      team: [{ species: 'bacchetta', level: 13 }, { species: 'volkl', level: 13 }, { species: 'libraccio', level: 13 }, { species: 'stellato', level: 14 }],
       bag: { pozione: 3, superpozione: 1 },
     },
     trainers: ['jerry', 'merlo', 'marchi'], // in ordine, l'ultimo è il capopalestra
@@ -955,7 +1138,7 @@ const PK_GYMS = {
     badge: { name: 'MEDAGLIA SCINTILLA', sprite: 'badge_scintilla' },
     player: {
       name: 'FIAMMI', sprite: 'fiammi_back', look: 'fiammi', front: 'fiammi_front',
-      team: [{ species: 'ranella', level: 16 }, { species: 'fiammino', level: 16 }, { species: 'ciuffetto', level: 17 }],
+      team: [{ species: 'bacchetta', level: 13 }, { species: 'volkl', level: 13 }, { species: 'libraccio', level: 13 }, { species: 'stellato', level: 14 }],
       bag: { pozione: 3, superpozione: 1 },
     },
     world: {
@@ -968,7 +1151,7 @@ const PK_GYMS = {
     name: 'GROTTA GELATA', sub: 'TAPPA 2 DI 3', bonfire: true,
     player: {
       name: 'FIAMMI', sprite: 'fiammi_back', look: 'fiammi',
-      team: [{ species: 'ranella', level: 16 }, { species: 'fiammino', level: 16 }, { species: 'ciuffetto', level: 17 }],
+      team: [{ species: 'bacchetta', level: 13 }, { species: 'volkl', level: 13 }, { species: 'libraccio', level: 13 }, { species: 'stellato', level: 14 }],
       bag: { pozione: 3, superpozione: 1 },
     },
     world: {
@@ -983,7 +1166,7 @@ const PK_GYMS = {
     badge: { name: 'MEDAGLIA CALICE', sprite: 'badge_calice' },
     player: {
       name: 'FIAMMI', sprite: 'fiammi_back', look: 'fiammi',
-      team: [{ species: 'ranella', level: 16 }, { species: 'fiammino', level: 16 }, { species: 'ciuffetto', level: 17 }],
+      team: [{ species: 'bacchetta', level: 13 }, { species: 'volkl', level: 13 }, { species: 'libraccio', level: 13 }, { species: 'stellato', level: 14 }],
       bag: { pozione: 3, superpozione: 2 },
     },
     world: {
