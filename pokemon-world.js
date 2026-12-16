@@ -6,7 +6,7 @@
 const PKW_DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const PKW_BACK = { up: 'down', down: 'up', left: 'right', right: 'left' };
 // Caselle dove si cammina ('D' ed 'E' solo se c'è un warp)
-const PKW_WALK = new Set(['.', ',', '"', 'f', '_', 'm', ':', 'I', 'L', 'c']);
+const PKW_WALK = new Set(['.', ',', '"', 'f', '_', 'm', ':', 'I', 'L', 'c', 'n', 'N']);
 const PKW_STEP = 0.2;   // secondi per un passo
 const PKW_SLIDE = 0.09; // secondi per casella sul ghiaccio
 
@@ -67,6 +67,16 @@ function pkwPaintTile(ch, ground, put) {
         put(flip(x + 1), y - 1, 1, 1, P.waterL); put(flip(x + 1), y + 1, 1, 1, P.waterL);
         put(flip(x), y, 1, 1, P.w);
       });
+      break;
+    }
+    // ponte di legno (n = metà sinistra, N = metà destra: la ringhiera sta sul bordo esterno)
+    case 'n': case 'N': {
+      fill('#b88048');
+      [3, 7, 11, 15].forEach(y => put(0, y, 16, 1, '#7a5028'));
+      [[2, 1], [9, 5], [5, 9], [12, 13]].forEach(([x, y]) => put(x, y, 2, 1, '#d09a60'));
+      const rx = ch === 'n' ? 0 : 13;
+      put(rx, 0, 3, 16, P.k); put(rx + 1, 0, 1, 16, '#8a5a30');
+      put(rx, 2, 3, 3, '#5a3a1c'); put(rx, 10, 3, 3, '#5a3a1c');
       break;
     }
     // scoglio in mezzo all'acqua
@@ -807,7 +817,12 @@ async function pkwInteract(id) {
 // Chi blocca la strada (es. i tifosi col CORO): serve il flag n.block
 async function pkwUnblock(id, n) {
   const W = pk.world;
-  if (!W.flags[n.block]) { await pkSay(n.text || '…'); return; }
+  if (!W.flags[n.block]) {
+    // text può essere una lista: a ogni chiacchierata dice la frase successiva (ciclica)
+    let t = n.text || '…';
+    if (Array.isArray(t)) { n.say = ((n.say ?? -1) + 1) % t.length; t = t[n.say]; }
+    await pkSay(t); return;
+  }
   const group = W.npcs.filter(m => m.block === n.block);
   for (const line of n.open || []) {
     await pkSay(line.replace(/\{nome\}/g, pk.player.name));

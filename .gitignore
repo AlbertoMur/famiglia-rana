@@ -16,3 +16,6 @@ sprites/foto/
 # Tappe del viaggio finale: private, vanno online solo cifrate dentro questions.enc.js
 timeline-data.js
 Eventi.txt
+
+# Soluzioni dei puzzle (solo per te)
+soluzioni*.png
