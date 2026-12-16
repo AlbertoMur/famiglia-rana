@@ -79,6 +79,10 @@ function pkwPaintTile(ch, ground, put) {
       put(rx, 2, 3, 3, '#5a3a1c'); put(rx, 10, 3, 3, '#5a3a1c');
       break;
     }
+    // scoglio sulla sabbia
+    case 'y':
+      base(','); circle(8, 9, 6.5, P.k); circle(8, 9, 5.5, P.rock); circle(8, 9, 5.5, P.rockD, (x, y) => x + y > 19); circle(6, 7, 1.8, P.rockL);
+      break;
     // scoglio in mezzo all'acqua
     case 'w':
       base('~'); circle(8, 9, 6.5, P.k); circle(8, 9, 5.5, P.rock); circle(8, 9, 5.5, P.rockD, (x, y) => x + y > 19); circle(6, 7, 1.8, P.rockL);
@@ -308,7 +312,7 @@ function pkwEnter(mapId, x, y, dir) {
   // massi e buche tornano a posto ogni volta che si entra (così un puzzle incastrato si ripara)
   W.boulders = (map.boulders || []).map(b => ({ x: b.x, y: b.y, fx: b.x, fy: b.y }));
   W.npcs = (map.npcs || []).map((n, i) => Object.assign({}, n, { key: mapId + '#' + i, fx: n.x, fy: n.y, frame: 0 }))
-    .filter(n => !(n.block && W.flags[n.block + '_aperto']));
+    .filter(n => !(n.block && (W.flags[n.block + '_aperto'] || W.flags[n.block + '_cantato'])));
   W.surfing = false;
   W.items = (map.items || []).map((it, i) => Object.assign({}, it, { key: mapId + '@' + i })).filter(it => !W.taken[it.key]);
   W.x = x; W.y = y; W.fx = x; W.fy = y; W.dir = dir || 'down'; W.frame = 0;
@@ -467,6 +471,7 @@ function pkwBump() {
 
 async function pkwStep(id, dir) {
   const W = pk.world;
+  pkwCheerGone();
   const [dx, dy] = PKW_DIRS[dir];
   const turned = W.dir !== dir;
   W.dir = dir;
@@ -775,6 +780,7 @@ async function pkwInteract(id) {
   if (n) {
     n.dir = PKW_BACK[W.dir];
     if (n.nurse) return pkwHeal(id);
+    if (n.quest) return pkwQuest(id, n.quest);
     if (n.trainer && pk.data.trainers[n.trainer]) {
       const t = pk.data.trainers[n.trainer];
       if (W.defeated[n.key]) { await pkSay(t.after || t.defeat || '…'); return; }
@@ -789,6 +795,13 @@ async function pkwInteract(id) {
     W.taken[item.key] = true;
     W.items.splice(W.items.indexOf(item), 1);
     pkJingle([[79, 1], [84, 1], [88, 2]], 0.1);
+    // oggetto speciale (es. la PARAFFINA per Tiziano): accende un flag invece di finire nella borsa
+    if (item.flag) {
+      W.flags[item.flag] = true;
+      await pkSay(pk.player.name + ' trova ' + item.name + '!');
+      if (item.text && pkAlive(id)) await pkSay(item.text);
+      return;
+    }
     if (item.light) {
       W.light = true;
       await pkSay(pk.player.name + ' trova una TORCIA! Ora si vede tutta la stanza.');
@@ -814,7 +827,82 @@ async function pkwInteract(id) {
   }
 }
 
-// Chi blocca la strada (es. i tifosi col CORO): serve il flag n.block
+// Chi chiede qualcosa in cambio (es. TIZIANO: la PARAFFINA per la TAVOLA DA SURF)
+async function pkwQuest(id, q) {
+  const W = pk.world;
+  if ((q.give.flags || []).every(f => W.flags[f])) { await pkSay(q.done.replace(/\{nome\}/g, pk.player.name)); return; }
+  if (W.flags[q.need]) return pkwReward(id, q.give);
+  for (const line of [].concat(q.ask)) {
+    await pkSay(line.replace(/\{nome\}/g, pk.player.name));
+    if (!pkAlive(id)) return;
+  }
+}
+
+// Coro da stadio 8-bit (melodia originale): due strofe, poi "alè alè alè oh" ripetuto.
+// Ogni nota è [midi, durata in ottavi]; 0 = pausa.
+const PKW_CORO = (() => {
+  const strofa = [
+    [69, 1], [72, 1], [74, 2], [72, 1], [74, 1], [76, 2], [74, 1], [72, 1], [69, 2], [67, 2], [69, 2],
+    [72, 1], [74, 1], [76, 2], [77, 1], [76, 1], [74, 2], [72, 1], [74, 1], [76, 4], [0, 2],
+  ];
+  const ale1 = [[72, 1], [76, 2], [72, 1], [76, 2], [72, 1], [76, 2], [74, 1], [72, 4], [0, 2]];
+  const ale2 = [[72, 1], [76, 2], [72, 1], [76, 2], [72, 1], [76, 2], [79, 1], [81, 4], [0, 2]];
+  const ritornello = [...ale1, ...ale2];
+  // basso "da curva": La Fa Do Sol, un accordo per battuta
+  const bassBar = (r) => [[r, 2], [r + 12, 1], [r, 1], [r, 2], [r + 12, 2]];
+  const giro = [45, 41, 48, 43].flatMap(bassBar);
+  return {
+    full: { lead: [...strofa, ...ritornello, ...ritornello], bass: [...giro, ...giro, ...giro] },
+    encore: { lead: ritornello, bass: giro },
+  };
+})();
+
+function pkwPlayTune(t, step = 0.16) {
+  const ac = getAudioCtx(), bus = ac.createGain();
+  bus.connect(ac.destination);
+  const start = ac.currentTime + 0.05;
+  const play = (notes, type, vol) => {
+    let at = 0;
+    notes.forEach(([n, len]) => { if (n) pkNote(pkMidi(n), type, start + at * step, len * step * 0.92, vol, bus); at += len; });
+    return at;
+  };
+  const len = Math.max(play(t.lead, 'square', 0.05), play(t.bass, 'triangle', 0.08));
+  const tune = { ms: len * step * 1000, end: performance.now() + len * step * 1000 + 50 };
+  tune.stop = () => { try { bus.gain.setValueAtTime(0, ac.currentTime); bus.disconnect(); } catch (e) {} };
+  return tune;
+}
+
+// Il gruppo salta a ritmo finché W.cheering è acceso
+function pkwHop(id, group) {
+  const W = pk.world;
+  W.cheering = true;
+  return (async () => {
+    while (W.cheering && pkAlive(id)) await pkTween(0.32, t => group.forEach(m => { m.fy = m.y - Math.abs(Math.sin(t * Math.PI)) * 0.35; }));
+    group.forEach(m => { m.fy = m.y; });
+  })();
+}
+
+async function pkwSing(id, group, tune, lines) {
+  const W = pk.world;
+  pkMusicStop();
+  const music = pkwPlayTune(tune);
+  const hop = pkwHop(id, group);
+  for (const line of lines) {
+    await pkSay(line.replace(/\{nome\}/g, pk.player.name));
+    if (!pkAlive(id)) { music.stop(); W.cheering = false; return false; }
+  }
+  pk.view.text = null;
+  // se ha letto in fretta, si aspetta la fine della canzone
+  while (performance.now() < music.end && pkAlive(id)) await pkTween(0.1, () => {});
+  W.cheering = false;
+  await hop;
+  if (!pkAlive(id)) return false;
+  pkwMusic();
+  return true;
+}
+
+// Chi blocca la strada (es. i tifosi col CORO): serve il flag n.block.
+// Dopo il coro restano lì a festeggiare e se ne vanno quando lei si allontana (fuori schermo).
 async function pkwUnblock(id, n) {
   const W = pk.world;
   if (!W.flags[n.block]) {
@@ -824,22 +912,31 @@ async function pkwUnblock(id, n) {
     await pkSay(t); return;
   }
   const group = W.npcs.filter(m => m.block === n.block);
+  // già cantato: solo il bis
+  if (W.flags[n.block + '_cantato']) {
+    await pkwSing(id, group, PKW_CORO.encore, [n.encore || '♪ ALÈ ALÈ ALÈ OH! ♪']);
+    return;
+  }
   for (const line of n.open || []) {
     await pkSay(line.replace(/\{nome\}/g, pk.player.name));
     if (!pkAlive(id)) return;
   }
-  pk.view.text = null;
-  // saltano tutti insieme, poi se ne vanno
-  pkJingle([[67, 1], [67, 1], [72, 2], [67, 1], [72, 1], [76, 3]], 0.1);
-  for (let k = 0; k < 3; k++) {
-    await pkTween(0.18, t => group.forEach(m => { m.fy = m.y - Math.sin(t * Math.PI) * 0.4; }));
-    if (!pkAlive(id)) return;
-  }
-  await pkwFade(1, 0.3);
-  W.npcs = W.npcs.filter(m => m.block !== n.block);
-  W.flags[n.block + '_aperto'] = true;
-  await pkwFade(0, 0.3);
-  if (n.after) await pkSay(n.after);
+  if (!await pkwSing(id, group, PKW_CORO.full, n.sing || [])) return;
+  W.flags[n.block + '_cantato'] = true;
+  if (n.after) await pkSay(n.after.replace(/\{nome\}/g, pk.player.name));
+}
+
+// Chi ha cantato sparisce quando è tutto fuori dallo schermo (10×9 caselle intorno a lei)
+function pkwCheerGone() {
+  const W = pk.world;
+  const gone = new Set(W.npcs.filter(m => m.block && W.flags[m.block + '_cantato']).map(m => m.block));
+  gone.forEach(b => {
+    const group = W.npcs.filter(m => m.block === b);
+    if (group.every(m => Math.abs(m.x - W.x) > 6 || Math.abs(m.y - W.y) > 5)) {
+      W.npcs = W.npcs.filter(m => m.block !== b);
+      W.flags[b + '_aperto'] = true;
+    }
+  });
 }
 
 // ─── B: menu ────────────────────────────────────────────────────────────────
