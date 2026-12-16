@@ -6,7 +6,7 @@
 const PKW_DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const PKW_BACK = { up: 'down', down: 'up', left: 'right', right: 'left' };
 // Caselle dove si cammina ('D' ed 'E' solo se c'è un warp)
-const PKW_WALK = new Set(['.', ',', '"', 'f', '_', 'm', ':', 'I', 'L']);
+const PKW_WALK = new Set(['.', ',', '"', 'f', '_', 'm', ':', 'I', 'L', 'c']);
 const PKW_STEP = 0.2;   // secondi per un passo
 const PKW_SLIDE = 0.09; // secondi per casella sul ghiaccio
 
@@ -57,6 +57,22 @@ function pkwPaintTile(ch, ground, put) {
     case '~':
       fill(P.water);
       put(2, 4, 4, 1, P.waterL); put(6, 3, 2, 1, P.waterL); put(10, 11, 4, 1, P.waterL); put(14, 10, 2, 1, P.waterL); put(8, 7, 2, 1, P.waterL);
+      break;
+    // corrente (con la tavola da surf ti trascina nella direzione delle frecce)
+    case '<': case '>': {
+      fill(P.water);
+      const flip = ch === '>' ? (x) => 15 - x : (x) => x;
+      [[3, 4], [9, 11]].forEach(([x, y]) => {
+        put(Math.min(flip(x), flip(x + 4)), y, 5, 1, P.waterL);
+        put(flip(x + 1), y - 1, 1, 1, P.waterL); put(flip(x + 1), y + 1, 1, 1, P.waterL);
+        put(flip(x), y, 1, 1, P.w);
+      });
+      break;
+    }
+    // scoglio in mezzo all'acqua
+    case 'w':
+      base('~'); circle(8, 9, 6.5, P.k); circle(8, 9, 5.5, P.rock); circle(8, 9, 5.5, P.rockD, (x, y) => x + y > 19); circle(6, 7, 1.8, P.rockL);
+      put(1, 14, 14, 1, P.waterL);
       break;
     case 'T':
       base('.');
@@ -127,6 +143,13 @@ function pkwPaintTile(ch, ground, put) {
       base('I'); circle(8, 9, 6, P.k); circle(8, 9, 5, '#a09888'); circle(8, 9, 5, '#80786a', (x, y) => x + y > 19); circle(6, 7, 1.8, '#c8c0b0');
       break;
     case 'h': base(':'); circle(8, 8.5, 6.5, P.caveD); circle(8, 9, 5.5, '#101010'); break;
+    // lastra crepata: regge un passo solo, poi crolla ('o')
+    case 'c':
+      fill(P.cave); put(0, 0, 16, 1, P.caveD); put(0, 0, 1, 16, P.caveD);
+      put(3, 4, 3, 1, P.k); put(6, 5, 2, 1, P.k); put(8, 6, 1, 3, P.k); put(9, 9, 3, 1, P.k); put(12, 10, 1, 2, P.k);
+      put(8, 8, 1, 1, P.caveD); put(5, 10, 3, 1, P.k); put(4, 11, 1, 2, P.k);
+      break;
+    case 'o': fill('#101010'); put(0, 0, 16, 2, '#383028'); put(0, 2, 16, 1, '#282018'); break;
     case 'L':
       base(':'); put(4, 1, 1, 14, P.k); put(11, 1, 1, 14, P.k);
       [3, 7, 11].forEach(y => { put(4, y, 8, 1, '#a07040'); put(4, y + 1, 8, 1, P.k); });
@@ -144,7 +167,11 @@ function pkwPaintThing(kind, put) {
       if (dx * dx + dy * dy <= r * r && (!cond || cond(x, y))) put(x, y, 1, 1, c);
     }
   };
-  if (kind === 'boulder') {
+  if (kind === 'barrel') {
+    put(3, 1, 10, 15, P.k); put(2, 3, 12, 11, P.k);
+    put(4, 2, 8, 13, '#a0602c'); put(3, 4, 10, 9, '#a0602c'); put(5, 2, 2, 13, '#c07840');
+    put(3, 5, 10, 1, '#4a4a50'); put(3, 11, 10, 1, '#4a4a50'); put(4, 2, 8, 1, '#5a3010');
+  } else if (kind === 'boulder') {
     circle(8, 8.5, 7.5, P.k); circle(8, 8.5, 6.5, '#a8a098'); circle(8, 8.5, 6.5, '#847c70', (x, y) => x + y > 19);
     circle(5.5, 5.5, 2, '#d0c8c0'); put(9, 6, 2, 1, '#847c70'); put(4, 11, 2, 1, '#847c70');
   } else if (kind === 'ball') {
@@ -173,7 +200,7 @@ function pkwCharDef(lookId, dir, frame) {
   pk.charDefs = pk.charDefs || {};
   if (pk.charDefs[key]) return pk.charDefs[key];
   const L = (pk.data.looks && pk.data.looks[lookId]) || { style: 'short', hair: '#604030', skin: '#f0c0a0', shirt: '#6080c0', pants: '#303040' };
-  const pal = { h: L.hair, s: L.skin, c: L.shirt, p: L.pants, q: L.cap || L.hair, t: L.capTop || L.cap || L.hair, o: L.shades || L.hair };
+  const pal = { h: L.hair, s: L.skin, c: L.shirt, p: L.pants, q: L.cap || L.hair, t: L.capTop || L.cap || L.hair, o: L.shades || L.hair, z: L.beardColor || L.hair };
   const S = [];
   const side = dir === 'left';
 
@@ -211,12 +238,12 @@ function pkwCharDef(lookId, dir, frame) {
     S.push(['r', 4, 2, 8, 2, 'h']);
     if (L.glasses) S.push(['l', 4, 5, 11, 5, 'k']);
     S.push(['r', 5, 6, 1, 2, 'k'], ['r', 10, 6, 1, 2, 'k']);
-    if (L.beard) S.push(['r', 6, 9, 4, 1, 'h']);
+    if (L.beard) S.push(['r', 5, 8, 6, 2, 'z']);
   } else if (dir === 'left') {
     S.push(['e', 6, 6.4, 3.2, 3.2, 's'], ['r', 6, 2, 7, 3, 'h'], ['r', 9, 4, 4, 4, 'h']);
     if (L.glasses) S.push(['l', 3, 5, 6, 5, 'k']);
     S.push(['r', 4, 6, 1, 2, 'k']);
-    if (L.beard) S.push(['r', 3, 9, 4, 1, 'h']);
+    if (L.beard) S.push(['r', 3, 8, 4, 2, 'z']);
   }
 
   // dettagli dell'acconciatura
@@ -250,10 +277,13 @@ const pkwClosed = (wp) => {
   return wp && wp.id && w.closed ? w.closed[pk.world.mapId + '.' + wp.id] || null : null;
 };
 
+const pkwWater = (t) => t === '~' || t === '<' || t === '>';
+
 function pkwTileWalkable(x, y) {
   const t = pkwTileAt(x, y);
   if (t === null) return false;
   if (PKW_WALK.has(t)) return true;
+  if (pkwWater(t)) return !!pk.world.surfing;
   return (t === 'D' || t === 'E') && !!pkwWarpAt(x, y);
 }
 const pkwFree = (x, y) => pkwTileWalkable(x, y) && !pkwNpcAt(x, y) && !pkwBoulderAt(x, y) && !pkwItemAt(x, y);
@@ -267,10 +297,27 @@ function pkwEnter(mapId, x, y, dir) {
   W.ground = map.border === 'B' ? ':' : map.border === ' ' ? '_' : '.';
   // massi e buche tornano a posto ogni volta che si entra (così un puzzle incastrato si ripara)
   W.boulders = (map.boulders || []).map(b => ({ x: b.x, y: b.y, fx: b.x, fy: b.y }));
-  W.npcs = (map.npcs || []).map((n, i) => Object.assign({}, n, { key: mapId + '#' + i, fx: n.x, fy: n.y, frame: 0 }));
+  W.npcs = (map.npcs || []).map((n, i) => Object.assign({}, n, { key: mapId + '#' + i, fx: n.x, fy: n.y, frame: 0 }))
+    .filter(n => !(n.block && W.flags[n.block + '_aperto']));
+  W.surfing = false;
   W.items = (map.items || []).map((it, i) => Object.assign({}, it, { key: mapId + '@' + i })).filter(it => !W.taken[it.key]);
   W.x = x; W.y = y; W.fx = x; W.fy = y; W.dir = dir || 'down'; W.frame = 0;
+  W.entry = { x, y, dir: W.dir };
+  // lastre crepate ancora da calpestare (quando sono finite si apre map.crack)
+  W.crackLeft = W.grid.reduce((s, r) => s + r.filter(c => c === 'c').length, 0);
 }
+
+// RIPROVA: la stanza torna com'era quando ci si è entrati (massi, buche, crepe)
+async function pkwRetry(id, text) {
+  const W = pk.world;
+  if (text) await pkSay(text);
+  if (!pkAlive(id)) return;
+  await pkwFade(1);
+  if (!pkAlive(id)) return;
+  pkwEnter(W.mapId, W.entry.x, W.entry.y, W.entry.dir);
+  await pkwFade(0);
+}
+
 
 function pkwMusic() {
   pkMusicStart(pk.world.map.music || 'route');
@@ -371,7 +418,7 @@ async function pkWorldMain(id) {
   const v = pk.view;
   if (w.prologue) await pkwPrologue(id);
   if (!pkAlive(id)) return;
-  pk.world = { taken: {}, defeated: {}, steps: 0, pushed: false };
+  pk.world = { taken: {}, defeated: {}, flags: {}, steps: 0, pushed: false };
   pkwEnter(w.start.map, w.start.x, w.start.y, w.start.dir);
   v.fade = 1;
   v.scene = 'world';
@@ -435,7 +482,15 @@ async function pkwStep(id, dir) {
     return;
   }
 
+  const fromX = W.x, fromY = W.y;
   await pkwMove(id, nx, ny, PKW_STEP, true);
+  if (!pkAlive(id)) return;
+  if (await pkwCrack(id, fromX, fromY)) return;
+
+  // Si scende dalla tavola appena si mette piede a terra
+  if (W.surfing && !pkwWater(pkwTileAt(W.x, W.y))) W.surfing = false;
+
+  await pkwCurrent(id);
   if (!pkAlive(id)) return;
 
   // Ghiaccio: si scivola finché non si sbatte contro qualcosa
@@ -451,6 +506,57 @@ async function pkwStep(id, dir) {
 
   if (await pkwCheckTrainers(id)) return;
   await pkwMaybeWild(id);
+}
+
+// Pavimento crepato: la lastra appena lasciata crolla; quando sono state calpestate tutte
+// si apre l'uscita (map.crack). Se non si può più arrivare a nessuna lastra si ricomincia.
+async function pkwCrack(id, fromX, fromY) {
+  const W = pk.world;
+  if (W.grid[fromY][fromX] === 'c') {
+    W.grid[fromY][fromX] = 'o';
+    pkNoise(0.15, 0.05);
+  }
+  const open = W.map.crack;
+  if (!open) return false;
+  if (W.grid[W.y][W.x] === 'c') W.crackLeft--;
+  if (W.crackLeft === 0) {
+    if (W.grid[open.y][open.x] === 'L') return false;
+    W.grid[open.y][open.x] = 'L';
+    const t0 = getAudioCtx().currentTime;
+    [72, 76, 79, 84].forEach((n, i) => pkNote(pkMidi(n), 'square', t0 + i * 0.08, 0.08, 0.04));
+    await pkSay(open.text || 'Si è aperto un passaggio!');
+    return false;
+  }
+  // c'è ancora una lastra raggiungibile?
+  const seen = new Set([W.x + ',' + W.y]);
+  const todo = [[W.x, W.y]];
+  let found = false;
+  while (todo.length && !found) {
+    const [x, y] = todo.pop();
+    for (const [dx, dy] of Object.values(PKW_DIRS)) {
+      const ax = x + dx, ay = y + dy, k = ax + ',' + ay;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const t = pkwTileAt(ax, ay);
+      if (t === 'c') { found = true; break; }
+      if (t === ':' && !pkwWarpAt(ax, ay)) todo.push([ax, ay]);
+    }
+  }
+  if (found) return false;
+  await pkwRetry(id, 'Crac! Le lastre intorno sono crollate tutte. Si ricomincia dall\'ingresso!');
+  return true;
+}
+
+// Corrente: trascina finché si è sulle frecce
+async function pkwCurrent(id) {
+  const W = pk.world;
+  for (let c = pkwTileAt(W.x, W.y); c === '<' || c === '>'; c = pkwTileAt(W.x, W.y)) {
+    const sx = W.x + (c === '>' ? 1 : -1);
+    if (!pkwFree(sx, W.y)) break;
+    W.dir = c === '>' ? 'right' : 'left';
+    await pkwMove(id, sx, W.y, PKW_SLIDE * 1.6, false);
+    if (!pkAlive(id)) return;
+  }
 }
 
 // Sposta la giocatrice di una casella in "dur" secondi
@@ -472,22 +578,34 @@ async function pkwPush(id, b, dx, dy) {
   const W = pk.world;
   const tx = b.x + dx, ty = b.y + dy;
   const t = pkwTileAt(tx, ty);
-  const free = (t === ':' || t === '_' || t === '.') && !pkwNpcAt(tx, ty) && !pkwBoulderAt(tx, ty) && !pkwItemAt(tx, ty);
+  const free = (x, y) => {
+    const c = pkwTileAt(x, y);
+    return (c === ':' || c === '_' || c === '.' || c === 'I') && !pkwNpcAt(x, y) && !pkwBoulderAt(x, y) && !pkwItemAt(x, y);
+  };
   if (!W.pushed) {
     W.pushed = true;
-    await pkSay(pk.player.name + ' usa FORZA! Ora può spostare i massi.');
+    await pkSay(pk.player.name + ' usa FORZA! Ora può spostare ' + (W.map.thing === 'barrel' ? 'le botti.' : 'i massi.'));
   }
-  if (t !== 'h' && !free) { pkwBump(); await pkSleep(200); return; }
+  if (t !== 'h' && !free(tx, ty)) { pkwBump(); await pkSleep(200); return; }
   pkNoise(0.12, 0.06);
-  const ox = b.x, oy = b.y;
-  b.x = tx; b.y = ty;
-  await pkTween(0.25, k => { b.fx = ox + dx * k; b.fy = oy + dy * k; });
-  b.fx = tx; b.fy = ty;
-  if (t === 'h') {
-    W.boulders.splice(W.boulders.indexOf(b), 1);
-    W.grid[ty][tx] = ':';
-    pkNoise(0.3, 0.12);
-    await pkSay('Il masso è caduto nella buca!');
+  // un passo, poi sul ghiaccio continua a scivolare finché non sbatte (o cade in una buca)
+  let nx = tx, ny = ty;
+  for (let first = true; ; first = false) {
+    const c = pkwTileAt(nx, ny);
+    const ox = b.x, oy = b.y;
+    b.x = nx; b.y = ny;
+    await pkTween(first ? 0.25 : PKW_SLIDE, k => { b.fx = ox + dx * k; b.fy = oy + dy * k; });
+    b.fx = nx; b.fy = ny;
+    if (c === 'h') {
+      W.boulders.splice(W.boulders.indexOf(b), 1);
+      W.grid[ny][nx] = ':';
+      pkNoise(0.3, 0.12);
+      await pkSay(W.map.thing === 'barrel' ? 'La botte è caduta nella buca!' : 'Il masso è caduto nella buca!');
+      return;
+    }
+    if (c !== 'I') return;
+    nx += dx; ny += dy;
+    if (pkwTileAt(nx, ny) !== 'h' && !free(nx, ny)) return;
   }
 }
 
@@ -573,6 +691,18 @@ async function pkwTrainerBattle(id, n) {
   W.defeated[n.key] = true;
   if (n.leader) { W.done = true; return pkWin(id); }
   await pkwBackFromBattle(id);
+  if (n.reward) await pkwReward(id, n.reward);
+}
+
+// reward: { lines: [testo, …], flags: ['surf', …] }; le righe con "ottiene"/"impara" suonano il jingle
+async function pkwReward(id, reward) {
+  for (const line of reward.lines || []) {
+    if (/ottiene|impara/.test(line)) pkJingle([[79, 1], [84, 1], [88, 2]], 0.1);
+    await pkSay(line.replace(/\{nome\}/g, pk.player.name));
+    if (!pkAlive(id)) return;
+  }
+  (reward.flags || []).forEach(f => { pk.world.flags[f] = true; });
+  pk.view.text = null;
 }
 
 async function pkwBackFromBattle(id) {
@@ -631,6 +761,7 @@ async function pkwInteract(id) {
   if (pkwTileAt(tx, ty) === 'C') { tx += dx; ty += dy; }
 
   const n = pkwNpcAt(tx, ty);
+  if (n && n.block) return pkwUnblock(id, n);
   if (n) {
     n.dir = PKW_BACK[W.dir];
     if (n.nurse) return pkwHeal(id);
@@ -648,13 +779,52 @@ async function pkwInteract(id) {
     W.taken[item.key] = true;
     W.items.splice(W.items.indexOf(item), 1);
     pkJingle([[79, 1], [84, 1], [88, 2]], 0.1);
+    if (item.light) {
+      W.light = true;
+      await pkSay(pk.player.name + ' trova una TORCIA! Ora si vede tutta la stanza.');
+      return;
+    }
     if (it) pk.player.bag[item.item] = (pk.player.bag[item.item] || 0) + 1;
     await pkSay(pk.player.name + ' trova ' + (it ? it.name : 'qualcosa') + '!');
     return;
   }
-  if (pkwBoulderAt(tx, ty)) { await pkSay('È un masso enorme. Si può spingere camminandoci contro.'); return; }
+  if (pkwBoulderAt(tx, ty)) { await pkSay(W.map.thing === 'barrel' ? 'È una botte piena. Si può spingere camminandoci contro.' : 'È un masso enorme. Si può spingere camminandoci contro.'); return; }
   const sign = (W.map.signs || []).find(s => s.x === tx && s.y === ty);
   if (sign) { await pkSay(sign.text); return; }
+  // davanti all'acqua: si sale sulla tavola da surf
+  if (!W.surfing && pkwWater(pkwTileAt(tx, ty)) && !pkwBoulderAt(tx, ty)) {
+    if (!W.flags.surf) { await pkSay('L\'acqua è profonda… Servirebbe qualcosa per galleggiare.'); return; }
+    await pkSay(pk.player.name + ' sale sulla TAVOLA DA SURF!');
+    if (!pkAlive(id)) return;
+    pk.view.text = null;
+    W.surfing = true;
+    await pkwMove(id, tx, ty, PKW_STEP, false);
+    if (!pkAlive(id)) return;
+    await pkwCurrent(id); // la corrente la prende subito, se c'è
+  }
+}
+
+// Chi blocca la strada (es. i tifosi col CORO): serve il flag n.block
+async function pkwUnblock(id, n) {
+  const W = pk.world;
+  if (!W.flags[n.block]) { await pkSay(n.text || '…'); return; }
+  const group = W.npcs.filter(m => m.block === n.block);
+  for (const line of n.open || []) {
+    await pkSay(line.replace(/\{nome\}/g, pk.player.name));
+    if (!pkAlive(id)) return;
+  }
+  pk.view.text = null;
+  // saltano tutti insieme, poi se ne vanno
+  pkJingle([[67, 1], [67, 1], [72, 2], [67, 1], [72, 1], [76, 3]], 0.1);
+  for (let k = 0; k < 3; k++) {
+    await pkTween(0.18, t => group.forEach(m => { m.fy = m.y - Math.sin(t * Math.PI) * 0.4; }));
+    if (!pkAlive(id)) return;
+  }
+  await pkwFade(1, 0.3);
+  W.npcs = W.npcs.filter(m => m.block !== n.block);
+  W.flags[n.block + '_aperto'] = true;
+  await pkwFade(0, 0.3);
+  if (n.after) await pkSay(n.after);
 }
 
 // ─── B: menu ────────────────────────────────────────────────────────────────
@@ -667,10 +837,16 @@ async function pkwMenu(id) {
     { label: 'ZAINO', x: 96, y: 26, w: 56 },
     { label: 'ESCI', x: 96, y: 42, w: 56 },
   ];
+  // nelle stanze rompicapo: ricomincia la stanza
+  const retry = !!pk.world.map.retry;
+  if (retry) items.splice(2, 0, { label: 'RIPROVA', x: 96, y: 42, w: 56 });
+  items.forEach((it, i) => { it.y = 10 + i * 16; });
+  const exit = items.length - 1;
   for (;;) {
-    const c = await pkChoose({ type: 'box', box: [80, 0, 80, 58], items, cancel: true, tapOutside: true, cursor: pk.worldMenuCursor || 0 });
+    const c = await pkChoose({ type: 'box', box: [80, 0, 80, 10 + items.length * 16], items, cancel: true, tapOutside: true, cursor: Math.min(pk.worldMenuCursor || 0, exit) });
     if (!pkAlive(id)) return;
-    if (c < 0 || c === 2) return;
+    if (c < 0 || c === exit) return;
+    if (retry && c === 2) { v.text = null; return pkwRetry(id); }
     pk.worldMenuCursor = c;
     if (c === 0) {
       await pkParty(id, { prompt: 'La tua squadra.' });
@@ -720,10 +896,44 @@ function pkDrawWorld() {
 
   const things = [];
   W.items.forEach(it => things.push({ y: it.y, draw: () => ctx.drawImage(pkwThing('ball'), it.x * 16 - camX, it.y * 16 - camY) }));
-  W.boulders.forEach(b => things.push({ y: b.fy, draw: () => ctx.drawImage(pkwThing('boulder'), Math.round(b.fx * 16) - camX, Math.round(b.fy * 16) - camY) }));
+  const thing = pkwThing(W.map.thing === 'barrel' ? 'barrel' : 'boulder');
+  W.boulders.forEach(b => things.push({ y: b.fy, draw: () => ctx.drawImage(thing, Math.round(b.fx * 16) - camX, Math.round(b.fy * 16) - camY) }));
   W.npcs.forEach(n => things.push({ y: n.fy, draw: () => pkwDrawChar(n.look, n.dir, n.frame, n.fx, n.fy, camX, camY, n.bang) }));
-  things.push({ y: W.fy, draw: () => pkwDrawChar(pk.data.gym.player.look, W.dir, W.frame, W.fx, W.fy, camX, camY) });
+  things.push({ y: W.fy, draw: () => {
+    if (W.surfing) pkwDrawBoard(W.dir, W.fx, W.fy, camX, camY);
+    pkwDrawChar(pk.data.gym.player.look, W.dir, W.frame, W.fx, W.fy - (W.surfing ? 0.12 : 0), camX, camY);
+  } });
   things.sort((a, b) => a.y - b.y).forEach(t => t.draw());
+
+  // Stanza al buio: si vede solo un cerchio attorno a lei, finché non trova la torcia
+  if (W.map.dark && !W.light) {
+    ctx.fillStyle = PK_COLORS.k;
+    const cx = 72, cy = 70, R2 = 26 * 26;
+    for (let y = 0; y < PK_H; y += 4) for (let x = 0; x < PK_W; x += 4) {
+      const dx = x + 2 - cx, dy = y + 2 - cy;
+      if (dx * dx + dy * dy > R2) ctx.fillRect(x, y, 4, 4);
+    }
+  }
+}
+
+// La TAVOLA DA SURF: bianca con la riga rossa, sotto i piedi, allineata alla direzione
+function pkwDrawBoard(dir, fx, fy, camX, camY) {
+  const { ctx } = pk;
+  const sx = Math.round(fx * 16) - camX, sy = Math.round(fy * 16) - camY;
+  const bob = Math.floor(pk.time * 3) % 2;
+  const P = PKW_PAL;
+  const box = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(sx + x, sy + y + bob, w, h); };
+  if (dir === 'left' || dir === 'right') {
+    box(0, 9, 16, 6, PK_COLORS.k); box(1, 8, 14, 8, PK_COLORS.k);
+    box(1, 10, 14, 4, PK_COLORS.w); box(2, 9, 12, 6, PK_COLORS.w);
+    box(2, 11, 12, 1, '#e04040');
+    box(dir === 'left' ? 13 : 1, 13, 2, 1, P.waterL);
+  } else {
+    box(4, 2, 8, 15, PK_COLORS.k); box(3, 4, 10, 11, PK_COLORS.k);
+    box(5, 3, 6, 13, PK_COLORS.w); box(4, 5, 8, 9, PK_COLORS.w);
+    box(7, 3, 2, 13, '#e04040');
+  }
+  box(-1, 15, 3, 1, P.waterL); box(14, 15, 3, 1, P.waterL);
 }
 
 function pkwDrawChar(lookId, dir, frame, fx, fy, camX, camY, bang) {

@@ -115,6 +115,41 @@ const PK_MOVES = {
   trestelle:    { name: 'TRE STELLE',   type: 'NORMALE', power: 65, acc: 90,  pp: 15 },
   impiatto:     { name: 'IMPIATTO',     type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'self', stat: 'atk', stages: 1 } },
   porzioncina:  { name: 'PORZIONCINA',  type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'foe',  stat: 'atk', stages: -1 } }, // resti a stomaco vuoto
+
+  // ── Mosse della tappa 5: il BANDITO (curva sud), la DOTT. GALVAN, ENRICO ──
+  forcone:      { name: 'FORCONE',      type: 'FUOCO',   power: 50, acc: 100, pp: 25 },
+  sfotto:       { name: 'SFOTTÒ',       type: 'NORMALE', power: 45, acc: 100, pp: 30 },
+  curvasud:     { name: 'CURVA SUD',    type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'self', stat: 'atk', stages: 1 } },
+  nuberossa:    { name: 'NUBE ROSSA',   type: 'VOLANTE', power: 50, acc: 100, pp: 25 },
+  bengala:      { name: 'BENGALA',      type: 'FUOCO',   power: 55, acc: 90,  pp: 15 },
+  cortina:      { name: 'CORTINA',      type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'foe',  stat: 'atk', stages: -1 } },
+  abbraccio:    { name: 'ABBRACCIO',    type: 'NORMALE', power: 40, acc: 100, pp: 25, drain: 0.5 },
+  sventolio:    { name: 'SVENTOLÌO',    type: 'VOLANTE', power: 45, acc: 100, pp: 30 },
+  tifo:         { name: 'TIFO',         type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'self', stat: 'def', stages: 1 } },
+  vogata:       { name: 'VOGATA',       type: 'ACQUA',   power: 55, acc: 100, pp: 20 },
+  colpodiremo:  { name: 'COLPO DI REMO',type: 'NORMALE', power: 50, acc: 95,  pp: 25 },
+  ritmo:        { name: 'RITMO',        type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'self', stat: 'atk', stages: 1 } },
+  macchia:      { name: 'MACCHIA',      type: 'NORMALE', power: 55, acc: 95,  pp: 20 }, // cosa ci vedi?
+  sinapsi:      { name: 'SINAPSI',      type: 'ELETTRO', power: 50, acc: 100, pp: 20 },
+  transfert:    { name: 'TRANSFERT',    type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'foe',  stat: 'def', stages: -1 } },
+  panico:       { name: 'PANICO',       type: 'FUOCO',   power: 60, acc: 90,  pp: 15 },
+  overthinking: { name: 'OVERTHINKING', type: 'NORMALE', power: 50, acc: 100, pp: 25 },
+  rimuginio:    { name: 'RIMUGINIO',    type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'self', stat: 'atk', stages: 1 } },
+  bolter:       { name: 'BOLTER',       type: 'ACCIAIO', power: 55, acc: 100, pp: 20 },
+  pennellino:   { name: 'PENNELLINO',   type: 'NORMALE', power: 45, acc: 100, pp: 30 },
+  armatura:     { name: 'ARMATURA',     type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'self', stat: 'def', stages: 1 } },
+  raid:         { name: 'RAID',         type: 'NORMALE', power: 60, acc: 90,  pp: 15 },
+  asciata:      { name: 'ASCIATA',      type: 'ACCIAIO', power: 50, acc: 100, pp: 25 },
+  farming:      { name: 'FARMING',      type: 'ERBA',    power: 50, acc: 100, pp: 20, drain: 0.5 },
+  gridoguerra:  { name: 'GRIDO GUERRA', type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'self', stat: 'atk', stages: 1 } },
+  fusione:      { name: 'FUSIONE',      type: 'FUOCO',   power: 65, acc: 90,  pp: 15, recoil: 0.25 }, // il connettore che si scioglie
+  raytracing:   { name: 'RAY TRACING',  type: 'ELETTRO', power: 55, acc: 100, pp: 20 },
+  dlss:         { name: 'DLSS',         type: 'NORMALE', power: 0,  acc: 100, pp: 20, effect: { target: 'self', stat: 'atk', stages: 1 } },
+  scalper:      { name: 'SCALPER',      type: 'NORMALE', power: 60, acc: 85,  pp: 15 }, // il prezzo fa male
+  rgb:          { name: 'RGB',          type: 'ELETTRO', power: 55, acc: 100, pp: 20 },
+  macro:        { name: 'MACRO',        type: 'NORMALE', power: 50, acc: 100, pp: 25 },
+  clickclack:   { name: 'CLICK CLACK',  type: 'NORMALE', power: 0,  acc: 100, pp: 30, effect: { target: 'foe',  stat: 'def', stages: -1 } },
+  ragequit:     { name: 'RAGE QUIT',    type: 'NORMALE', power: 65, acc: 85,  pp: 10, recoil: 0.25 },
 };
 
 // Strumenti dello zaino (heal: PS recuperati)
@@ -553,6 +588,151 @@ const PK_SPECIES = {
       ['r', 11, 20, 6, 2, 'w', { ol: true }],
     ] },
   },
+
+  // ── Tappa 5 ──
+  // Il diavoletto rossonero della curva, col forcone
+  diavoletto: {
+    name: 'DIAVOLETTO', types: ['FUOCO'], base: { hp: 50, atk: 65, def: 45, spd: 70 },
+    moves: ['forcone', 'sfotto', 'curvasud'],
+    sprite: { w: 28, h: 28, pal: { a: '#d82028', b: '#901018', y: '#f8d040' }, shapes: [
+      ['l', 19, 23, 23, 21, 'b'], ['l', 23, 21, 25, 16, 'b'], ['p', [[23, 15], [27, 15], [25, 11]], 'b'],
+      ['l', 4, 7, 4, 26, 'y'], ['l', 2, 4, 2, 8, 'y'], ['l', 6, 4, 6, 8, 'y'], ['l', 2, 8, 6, 8, 'y'], ['l', 4, 3, 4, 7, 'y'],
+      ['e', 14, 20, 6.5, 6, 'a'],
+      ['r', 11, 15, 2, 10, 'k', { shade: false }], ['r', 16, 15, 2, 10, 'k', { shade: false }],
+      ['r', 9, 25, 4, 2, 'b'], ['r', 15, 25, 4, 2, 'b'],
+      ['l', 8, 18, 5, 15, 'a'],
+      ['e', 14, 10, 7, 6.5, 'a'],
+      ['p', [[8, 6], [7, 0], [11, 4]], 'y'], ['p', [[20, 6], [21, 0], [17, 4]], 'y'],
+      ['r', 10, 8, 3, 2, 'w'], ['r', 16, 8, 3, 2, 'w'], ['px', 11, 9, 'k'], ['px', 17, 9, 'k'],
+      ['l', 9, 7, 12, 8, 'k'], ['l', 19, 7, 16, 8, 'k'],
+      ['l', 10, 13, 18, 13, 'k'], ['px', 9, 12, 'k'], ['px', 19, 12, 'k'], ['px', 11, 14, 'w'], ['px', 17, 14, 'w'],
+    ] },
+  },
+  // Il fumogeno da stadio, con la sua nube rossa
+  fumogeno: {
+    name: 'FUMOGENO', types: ['VOLANTE'], base: { hp: 45, atk: 60, def: 50, spd: 70 },
+    moves: ['nuberossa', 'bengala', 'cortina'],
+    sprite: { w: 28, h: 28, pal: { a: '#e83838', b: '#a81c1c', c: '#f89090', g: '#505058', y: '#f0d040' }, shapes: [
+      ['e', 14, 10, 10, 7, 'a'], ['e', 6, 13, 5, 4, 'a'], ['e', 22, 13, 5, 4, 'a'], ['e', 14, 4, 6, 4, 'a'],
+      ['e', 10, 6, 3, 2, 'c', { shade: false }], ['e', 20, 9, 2, 1.5, 'c', { shade: false }],
+      ['r', 10, 17, 8, 10, 'g'], ['r', 10, 20, 8, 2, 'y'], ['r', 11, 16, 6, 2, 'k'],
+      ['r', 10, 9, 3, 3, 'w'], ['r', 16, 9, 3, 3, 'w'], ['r', 11, 10, 2, 2, 'k'], ['r', 16, 10, 2, 2, 'k'],
+      ['l', 11, 14, 17, 13, 'k'],
+    ] },
+  },
+  // La sciarpa rossonera, che ti si avvolge addosso
+  sciarpata: {
+    name: 'SCIARPATA', types: ['NORMALE'], base: { hp: 65, atk: 55, def: 60, spd: 45 },
+    moves: ['abbraccio', 'sventolio', 'tifo'],
+    sprite: { w: 28, h: 28, pal: { a: '#d01c24', b: '#901018', y: '#f0f0f0' }, shapes: [
+      ['p', [[3, 23], [3, 17], [16, 13], [16, 10], [6, 8], [7, 2], [23, 4], [24, 14], [10, 19], [10, 23]], 'a'],
+      ['l', 3, 20, 10, 20, 'k'], ['l', 6, 16, 12, 15, 'k'], ['l', 13, 14, 18, 12, 'k'], ['l', 17, 11, 22, 11, 'k'], ['l', 9, 7, 14, 9, 'k'],
+      ['r', 13, 4, 3, 3, 'w'], ['r', 18, 4, 3, 3, 'w'], ['r', 14, 5, 2, 2, 'k'], ['r', 18, 5, 2, 2, 'k'],
+      ['l', 14, 9, 19, 9, 'k'],
+      ['l', 3, 24, 3, 27, 'y'], ['l', 5, 24, 5, 27, 'y'], ['l', 7, 24, 7, 27, 'y'], ['l', 9, 24, 9, 27, 'y'],
+    ] },
+  },
+  // Il canottaggio della DOTT. GALVAN: un singolo con la rematrice
+  rematore: {
+    name: 'REMATRICE', types: ['ACQUA'], base: { hp: 60, atk: 60, def: 55, spd: 60 },
+    moves: ['vogata', 'colpodiremo', 'ritmo'],
+    sprite: { w: 28, h: 28, pal: { a: '#f4f4f4', b: '#b8c0c8', r: '#2a4ab0', s: '#f4c8a8', u: '#4890e8', y: '#e8c040', h: '#b07a40' }, shapes: [
+      ['l', 1, 9, 27, 23, 'y'], ['l', 27, 9, 1, 23, 'y'],
+      ['e', 2, 9, 2.2, 1.4, 'r'], ['e', 26, 9, 2.2, 1.4, 'r'],
+      ['r', 10, 11, 8, 8, 'r'],
+      ['e', 14, 7, 4, 4, 's'], ['e', 14, 4.5, 4.5, 2.5, 'h'], ['l', 10, 6, 9, 11, 'h'], ['l', 18, 6, 19, 11, 'h'],
+      ['px', 12, 8, 'k'], ['px', 16, 8, 'k'], ['l', 13, 10, 15, 10, 'k'],
+      ['p', [[0, 19], [28, 19], [23, 24], [5, 24]], 'a'], ['l', 4, 21, 24, 21, 'r'],
+      ['l', 1, 26, 7, 26, 'u'], ['l', 11, 27, 17, 27, 'u'], ['l', 21, 26, 27, 26, 'u'],
+    ] },
+  },
+  // La macchia del test di Rorschach: tu cosa ci vedi?
+  rorschach: {
+    name: 'RORSCHACH', types: ['NORMALE'], base: { hp: 60, atk: 65, def: 55, spd: 50 },
+    moves: ['macchia', 'sinapsi', 'transfert'],
+    sprite: { w: 28, h: 28, pal: { a: '#24242c', c: '#f2eee2', b: '#c8c0b0' }, shapes: [
+      ['r', 1, 2, 26, 24, 'c'], ['l', 2, 25, 26, 25, 'b'],
+      ['e', 14, 14, 3.5, 9, 'a'], ['e', 9, 9, 4.5, 3, 'a'], ['e', 19, 9, 4.5, 3, 'a'],
+      ['e', 8, 16, 4, 4, 'a'], ['e', 20, 16, 4, 4, 'a'], ['e', 4, 12, 2, 2, 'a'], ['e', 24, 12, 2, 2, 'a'],
+      ['e', 10, 22, 2.5, 2, 'a'], ['e', 18, 22, 2.5, 2, 'a'], ['px', 5, 20, 'a'], ['px', 22, 20, 'a'], ['px', 7, 5, 'a'], ['px', 20, 5, 'a'],
+      ['r', 8, 9, 4, 4, 'w', { ol: true }], ['r', 16, 9, 4, 4, 'w', { ol: true }], ['r', 10, 10, 2, 2, 'k'], ['r', 16, 10, 2, 2, 'k'],
+    ] },
+  },
+  // ANSIA, arancione, coi capelli dritti e il sorriso tirato
+  ansia: {
+    name: 'ANSIA', types: ['FUOCO'], base: { hp: 55, atk: 70, def: 45, spd: 70 },
+    moves: ['panico', 'overthinking', 'rimuginio'],
+    sprite: { w: 28, h: 28, pal: { a: '#f08a34', b: '#c05c18', h: '#6a3a20', g: '#3c2010', e: '#3aa848', u: '#78c8f8' }, shapes: [
+      ['l', 9, 21, 6, 27, 'a'], ['l', 19, 21, 22, 27, 'a'],
+      ['e', 14, 20, 5, 5, 'a'],
+      ['l', 9, 18, 3, 15, 'a'], ['l', 19, 18, 25, 15, 'a'],
+      ['e', 14, 8, 11, 6, 'h'],
+      ['l', 4, 6, 1, 1, 'h'], ['l', 8, 4, 6, 0, 'h'], ['l', 13, 3, 13, 0, 'h'], ['l', 18, 4, 21, 0, 'h'], ['l', 23, 6, 27, 2, 'h'],
+      ['l', 6, 8, 9, 4, 'g'], ['l', 17, 4, 20, 8, 'g'],
+      ['e', 14, 13, 8, 6, 'a'],
+      ['e', 10, 11, 3, 3.5, 'w'], ['e', 18, 11, 3, 3.5, 'w'], ['r', 9, 11, 2, 2, 'e'], ['r', 18, 11, 2, 2, 'e'], ['px', 9, 11, 'k'], ['px', 19, 11, 'k'],
+      ['r', 8, 15, 12, 3, 'w'], ['l', 8, 15, 19, 15, 'k'], ['l', 8, 18, 19, 18, 'k'], ['l', 11, 15, 11, 18, 'k'], ['l', 14, 15, 14, 18, 'k'], ['l', 17, 15, 17, 18, 'k'],
+      ['e', 24, 9, 1.3, 2, 'u', { shade: false }],
+    ] },
+  },
+  // La statuina di Warhammer, ancora da finire di dipingere
+  miniatura: {
+    name: 'MINIATURA', types: ['ACCIAIO'], base: { hp: 60, atk: 65, def: 70, spd: 40 },
+    moves: ['bolter', 'pennellino', 'armatura'],
+    sprite: { w: 28, h: 28, pal: { a: '#3058b8', b: '#1c3878', y: '#e0b030', r: '#e03030', g: '#707078', c: '#b8b8c0' }, shapes: [
+      ['e', 14, 25, 11, 2.5, 'g'],
+      ['r', 9, 17, 4, 7, 'a'], ['r', 15, 17, 4, 7, 'a'],
+      ['r', 8, 9, 12, 9, 'a'],
+      ['e', 6, 10, 4, 3.5, 'a'], ['e', 22, 10, 4, 3.5, 'a'], ['l', 3, 12, 9, 12, 'y'], ['l', 19, 12, 25, 12, 'y'],
+      ['e', 14, 6, 4.5, 4.5, 'a'], ['r', 11, 5, 6, 2, 'r'], ['l', 12, 8, 16, 8, 'b'],
+      ['px', 14, 12, 'y'], ['l', 12, 13, 16, 13, 'y'], ['l', 12, 15, 16, 15, 'c'],
+      ['r', 17, 14, 9, 3, 'g'], ['r', 24, 13, 2, 2, 'k'],
+      ['r', 9, 20, 4, 4, 'c', { shade: false }],
+    ] },
+  },
+  // L'orchetto di World of Warcraft, con le zanne e il codino
+  orchetto: {
+    name: 'ORCHETTO', types: ['ERBA'], base: { hp: 70, atk: 70, def: 55, spd: 45 },
+    moves: ['raid', 'asciata', 'farming', 'gridoguerra'],
+    sprite: { w: 28, h: 28, pal: { a: '#5aa840', b: '#3a7028', h: '#202024', y: '#f2eee0', m: '#8a5a30', s: '#a8a8b0', r: '#e02020' }, shapes: [
+      ['r', 3, 23, 22, 5, 'm'], ['p', [[4, 23], [6, 18], [8, 23]], 's'], ['p', [[20, 23], [22, 18], [24, 23]], 's'],
+      ['e', 14, 14, 9.5, 9.5, 'a'],
+      ['p', [[5, 12], [0, 7], [6, 15]], 'a'], ['p', [[23, 12], [28, 7], [22, 15]], 'a'],
+      ['r', 8, 4, 12, 3, 'h'], ['e', 14, 2.5, 3.5, 2.5, 'h'],
+      ['l', 8, 10, 12, 12, 'k'], ['l', 20, 10, 16, 12, 'k'],
+      ['r', 9, 12, 3, 2, 'r'], ['r', 16, 12, 3, 2, 'r'],
+      ['r', 13, 14, 2, 3, 'b'],
+      ['l', 9, 20, 19, 20, 'k'], ['p', [[9, 20], [10, 16], [12, 20]], 'y'], ['p', [[16, 20], [18, 16], [19, 20]], 'y'],
+    ] },
+  },
+  // La scheda video RTX 5090: le ventole fanno da occhi, il connettore fuma
+  rtx5090: {
+    name: 'RTX 5090', types: ['FUOCO'], base: { hp: 60, atk: 75, def: 55, spd: 60 },
+    moves: ['fusione', 'raytracing', 'dlss', 'scalper'],
+    sprite: { w: 28, h: 28, pal: { a: '#34343c', b: '#18181c', s: '#c0c4cc', g: '#76b900', r: '#f06020', y: '#e8c040', c: '#d0d0d8' }, shapes: [
+      ['e', 24, 3, 2.5, 2, 'c', { shade: false }], ['e', 21, 1.5, 1.5, 1.2, 'c', { shade: false }],
+      ['r', 21, 6, 5, 4, 'r'],
+      ['r', 1, 9, 26, 13, 'a'], ['l', 1, 9, 27, 9, 's'], ['l', 2, 21, 26, 21, 'b'],
+      ['r', 4, 22, 14, 2, 'y'], ['l', 6, 22, 6, 23, 'a'], ['l', 10, 22, 10, 23, 'a'], ['l', 14, 22, 14, 23, 'a'],
+      ['e', 8, 15.5, 4.8, 4.8, 'b'], ['e', 20, 15.5, 4.8, 4.8, 'b'],
+      ['l', 5, 13, 11, 18, 's'], ['l', 5, 18, 11, 13, 's'], ['l', 17, 13, 23, 18, 's'], ['l', 17, 18, 23, 13, 's'],
+      ['r', 7, 14, 3, 3, 'w'], ['r', 19, 14, 3, 3, 'w'], ['r', 8, 15, 2, 2, 'k'], ['r', 19, 15, 2, 2, 'k'],
+      ['l', 12, 11, 16, 11, 'g'], ['l', 12, 19, 16, 19, 'k'], ['px', 11, 18, 'k'], ['px', 17, 18, 'k'],
+    ] },
+  },
+  // La tastiera meccanica RGB, coi tasti arcobaleno
+  tastiera: {
+    name: 'TASTIERA RGB', types: ['ELETTRO'], base: { hp: 55, atk: 65, def: 60, spd: 60 },
+    moves: ['rgb', 'macro', 'clickclack', 'ragequit'],
+    sprite: { w: 28, h: 28, pal: { a: '#2a2a32', b: '#18181c', r: '#f04848', o: '#f0a030', y: '#f0e040', g: '#40d060', u: '#40a0f0', p: '#b060f0' }, shapes: [
+      ['l', 14, 11, 15, 6, 'k'], ['l', 15, 6, 12, 3, 'k'], ['l', 12, 3, 16, 1, 'k'],
+      ['p', [[1, 15], [27, 10], [27, 21], [1, 26]], 'a'],
+      ['r', 3, 16, 2, 2, 'r'], ['r', 7, 15, 2, 2, 'o'], ['r', 11, 14, 2, 2, 'y'], ['r', 15, 13, 2, 2, 'g'], ['r', 19, 12, 2, 2, 'u'], ['r', 23, 12, 2, 2, 'p'],
+      ['r', 3, 20, 2, 2, 'o'], ['r', 15, 17, 2, 2, 'u'], ['r', 19, 16, 2, 2, 'p'], ['r', 23, 15, 2, 2, 'r'],
+      ['r', 3, 23, 2, 1, 'y'], ['r', 7, 22, 12, 1, 'w'], ['r', 23, 18, 2, 2, 'o'],
+      ['r', 6, 18, 3, 3, 'w'], ['r', 10, 17, 3, 3, 'w'], ['r', 7, 19, 2, 2, 'k'], ['r', 10, 18, 2, 2, 'k'],
+    ] },
+  },
 };
 
 // Sprite degli allenatori (palette per allenatore: a = pelle, b = vestiti)
@@ -797,6 +977,76 @@ const PK_SPRITES = {
     ['p', [[6, 4], [14, 4], [13.5, 8], [10, 11], [6.5, 8]], 'v', { shade: false, ol: true }],
     ['l', 10, 11, 10, 14, 'k'], ['l', 8, 15, 12, 15, 'k'],
   ] },
+
+  // DOTT. GALVAN (dalla foto): ricci lunghi castano chiaro, occhiali tondi dorati, dolcevita blu, perle
+  galvan: { w: 56, h: 56, pal: { a: '#2e3654', b: '#1e2440', s: '#f4caa8', t: '#e4b28e', u: '#c8906e', h: '#b07a40', g: '#7a5028', i: '#d8a868', e: '#c8a040', c: '#f0a0a0', r: '#c86060', m: '#f8f8f8', n: '#4a6ab8' }, shapes: [
+    ['e', 28, 24, 16, 17, 'h'],
+    ['p', [[4, 56], [7, 46], [18, 40], [38, 40], [49, 46], [52, 56]], 'a'],
+    ['l', 14, 43, 12, 56, 'b'], ['l', 42, 43, 44, 56, 'b'],
+    ['r', 22, 33, 12, 9, 'a'], ['l', 23, 37, 33, 37, 'b'], ['l', 23, 40, 33, 40, 'b'],
+    ['e', 28, 25, 9.5, 12, 's'],
+    ['e', 28, 33, 6.5, 3.2, 't'], ['e', 28, 32, 7.2, 3.2, 's'],
+    ['p', [[18, 26], [17.5, 14], [21, 8.5], [28, 6.5], [35, 8.5], [38.5, 14], [38, 26], [35.5, 15], [30, 10], [28, 9], [26, 10], [20.5, 15]], 'h'],
+    ['p', [[18, 18], [13, 26], [12, 34], [9, 42], [12, 50], [17, 54], [21, 47], [19, 38], [20, 28]], 'h'],
+    ['p', [[38, 18], [43, 26], [44, 34], [47, 42], [44, 50], [39, 54], [35, 47], [37, 38], [36, 28]], 'h'],
+    ['l', 15, 24, 13, 30, 'g'], ['l', 14, 33, 16, 38, 'g'], ['l', 11, 41, 13, 47, 'g'], ['l', 17, 44, 16, 50, 'g'],
+    ['l', 41, 24, 43, 30, 'g'], ['l', 42, 33, 40, 38, 'g'], ['l', 45, 41, 43, 47, 'g'], ['l', 39, 44, 40, 50, 'g'],
+    ['l', 25, 9, 20, 17, 'g'], ['l', 31, 9, 36, 17, 'g'],
+    ['l', 16, 28, 15, 32, 'i'], ['l', 13, 37, 12, 40, 'i'], ['l', 40, 28, 41, 32, 'i'], ['l', 43, 37, 44, 40, 'i'], ['l', 23, 9, 21, 12, 'i'], ['l', 33, 9, 35, 12, 'i'],
+    ['l', 20, 19, 25, 19, 'g'], ['l', 31, 19, 36, 19, 'g'],
+    ['e', 23, 24, 4.3, 4.1, 'e'], ['e', 33, 24, 4.3, 4.1, 'e'],
+    ['e', 23, 24, 3.3, 3.1, 's', { shade: false }], ['e', 33, 24, 3.3, 3.1, 's', { shade: false }],
+    ['l', 27, 23, 29, 23, 'e'],
+    ['r', 22, 23, 2, 2, 'n'], ['r', 32, 23, 2, 2, 'n'], ['px', 22, 23, 'k'], ['px', 32, 23, 'k'],
+    ['l', 28, 27, 28, 28, 't'], ['px', 27, 29, 't'], ['px', 29, 29, 't'],
+    ['r', 19, 29, 2, 1, 'c'], ['r', 35, 29, 2, 1, 'c'],
+    ['p', [[23, 31], [33, 31], [31.5, 33.5], [28, 34.5], [24.5, 33.5]], 'k'],
+    ['p', [[24, 31.5], [32, 31.5], [31.2, 32.6], [24.8, 32.6]], 'm'],
+    ['l', 26, 34, 30, 34, 'r'],
+    ['px', 18, 31, 'w'], ['px', 38, 31, 'w'],
+  ] },
+  // ENRICO (dalla foto): pelato, barba scura, giacca nera col cappuccio
+  enrico: { w: 56, h: 56, pal: { a: '#28282e', b: '#141418', s: '#eec4a4', t: '#dcae8c', u: '#b88468', l: '#fae0c8', h: '#3a2618', g: '#1e1006', z: '#b0b0b8' }, shapes: [
+    ['p', [[2, 56], [5, 44], [16, 38], [40, 38], [51, 44], [54, 56]], 'a'],
+    ['l', 14, 42, 12, 56, 'b'], ['l', 42, 42, 44, 56, 'b'],
+    ['p', [[15, 40], [19, 31], [37, 31], [41, 40], [34, 44], [22, 44]], 'a'],
+    ['l', 28, 42, 28, 56, 'z'], ['l', 35, 47, 37, 45, 'z'], ['l', 37, 45, 39, 47, 'z'],
+    ['e', 16.5, 23, 2.2, 3.2, 's'], ['e', 39.5, 23, 2.2, 3.2, 's'],
+    ['e', 28, 21, 11, 13.5, 's'],
+    ['e', 24, 11, 4.5, 2.5, 'l', { shade: false }],
+    ['p', [[17, 23], [18, 31], [22, 36], [28, 38], [34, 36], [38, 31], [39, 23], [36.5, 27], [33, 30], [23, 30], [19.5, 27]], 'h'],
+    ['p', [[22, 29.5], [28, 28], [34, 29.5], [32, 30.5], [24, 30.5]], 'h'],
+    ['l', 25, 32, 31, 32, 'u'],
+    ['l', 20, 29, 20, 33, 'g'], ['l', 36, 29, 36, 33, 'g'], ['l', 26, 35, 30, 35, 'g'],
+    ['l', 20, 18, 25, 17, 'h'], ['l', 31, 17, 36, 18, 'h'],
+    ['r', 21, 20, 4, 2, 'w'], ['r', 31, 20, 4, 2, 'w'], ['r', 22, 20, 2, 2, 'g'], ['r', 32, 20, 2, 2, 'g'],
+    ['l', 28, 22, 28, 26, 't'], ['px', 27, 27, 't'], ['px', 29, 27, 't'],
+  ] },
+  // Il BANDITO della curva sud: cappuccio nero, sciarpa rossonera sul naso, bandiera
+  ultras: { w: 56, h: 56, pal: { a: '#26262a', b: '#121214', s: '#eec4a4', t: '#d8a888', r: '#d01c24', o: '#44444c', y: '#f0f0f0' }, shapes: [
+    ['l', 51, 8, 51, 56, 'y'],
+    ['p', [[51, 8], [56, 8], [56, 30], [51, 30]], 'r'], ['r', 53, 8, 2, 22, 'k', { shade: false }],
+    ['p', [[2, 56], [6, 44], [16, 38], [40, 38], [50, 44], [54, 56]], 'a'],
+    ['l', 14, 42, 12, 56, 'b'], ['l', 28, 40, 28, 56, 'o'],
+    ['e', 28, 22, 15, 17, 'a'],
+    ['e', 28, 25, 10, 11, 's'],
+    ['p', [[14, 24], [17, 11], [28, 7], [39, 11], [42, 24], [37, 15], [28, 12], [19, 15]], 'a'],
+    ['p', [[16, 28], [40, 28], [42, 40], [14, 40]], 'r'],
+    ['l', 17, 31, 39, 31, 'k'], ['l', 16, 35, 40, 35, 'k'],
+    ['p', [[33, 38], [40, 38], [42, 54], [35, 54]], 'r'],
+    ['l', 36, 42, 41, 42, 'k'], ['l', 36, 46, 41, 46, 'k'], ['l', 37, 50, 42, 50, 'k'],
+    ['l', 35, 55, 42, 55, 'y'],
+    ['l', 20, 20, 25, 22, 'k'], ['l', 36, 20, 31, 22, 'k'],
+    ['r', 21, 23, 4, 2, 'w'], ['r', 31, 23, 4, 2, 'w'], ['r', 23, 23, 2, 2, 'k'], ['r', 31, 23, 2, 2, 'k'],
+    ['p', [[44, 46], [49, 40], [53, 42], [48, 50]], 'a'], ['e', 51, 40, 2.5, 2.5, 's'],
+  ] },
+  // MEDAGLIA GILDA: lo scudo viola col dado
+  badge_gilda: { w: 20, h: 20, pal: { a: '#9050d0', b: '#5a2a90', y: '#f0d040' }, shapes: [
+    ['p', [[3, 2], [17, 2], [17, 10], [10, 18], [3, 10]], 'y', { ol: true }],
+    ['p', [[5, 4], [15, 4], [15, 10], [10, 15.5], [5, 10]], 'a', { shade: false }],
+    ['p', [[10, 5], [13.5, 8], [12, 12], [8, 12], [6.5, 8]], 'w', { shade: false, ol: true }],
+    ['l', 10, 5, 10, 12, 'b'], ['l', 6.5, 8, 13.5, 8, 'b'],
+  ] },
 };
 
 const PK_TRAINERS = {
@@ -845,6 +1095,33 @@ const PK_TRAINERS = {
     after: 'Il DOTT. MARCHI ti aspetta in fondo. Schiena dritta mentre degusti!',
     team: [{ species: 'sartina', level: 10 }, { species: 'lettino', level: 10 }, { species: 'tiguan', level: 11 }],
   },
+
+  // ── Tappa 5 ──
+  // Il BANDITO, nella deviazione del PERCORSO 5: battuto ti dà la TAVOLA DA SURF e il CORO
+  bandito: {
+    title: 'ULTRAS', name: 'BANDITO', sprite: 'ultras', smart: 0.6,
+    intro: 'Ehi tu! Questa è la CURVA SUD! Qui si passa solo se si canta più forte di me!',
+    defeat: 'Mamma mia… Sei più calda della curva in un derby!',
+    after: 'Vai sull\'isola e fatti sentire! E ricorda: ALÈ ALÈ!',
+    team: [{ species: 'diavoletto', level: 12 }, { species: 'fumogeno', level: 12 }, { species: 'sciarpata', level: 13 }],
+  },
+  // DOTT. GALVAN, prima di ENRICO nella PALESTRA GILDA
+  galvan: {
+    title: 'NEUROPSICOLOGA', name: 'DOTT. GALVAN', sprite: 'galvan', smart: 0.85,
+    intro: 'Accomodati pure. Prima di ENRICO facciamo due chiacchiere… e una lotta. Come ti fa sentire?',
+    defeat: 'Interessante. Molto interessante. Ne parliamo la prossima seduta!',
+    after: 'Ti vedo serena. Vai pure da ENRICO, è in fondo… dietro al monitor.',
+    team: [{ species: 'rematore', level: 13 }, { species: 'rorschach', level: 13 }, { species: 'ansia', level: 14 }],
+  },
+  // ENRICO, capopalestra della PALESTRA GILDA (l'ultima)
+  enrico: {
+    title: 'CAPOPALESTRA', name: 'ENRICO', sprite: 'enrico', smart: 0.9,
+    intro: 'Benvenuta nella PALESTRA GILDA. Io sono ENRICO: ho appena montato la 5090, gira tutto a 240 FPS. Pronta per il raid finale?',
+    defeat: 'GG. Davvero, GG. Te la sei meritata: ecco la MEDAGLIA GILDA!',
+    after: 'Ora scusa, ho un raid alle nove. E la statuina non si dipinge da sola.',
+    team: [{ species: 'miniatura', level: 14 }, { species: 'orchetto', level: 14 }, { species: 'tastiera', level: 15 }, { species: 'rtx5090', level: 15 }],
+    items: { superpozione: 1 },
+  },
 };
 
 // ─── Avventura (versione B): mappe da esplorare ─────────────────────────────
@@ -862,6 +1139,11 @@ const PK_LOOKS = {
   ragazzo:     { style: 'cap',   hair: '#a06030', skin: '#f0c0a0', shirt: '#58a848', pants: '#3a4a7a', cap: '#e04040', capTop: '#e04040' },
   signora:     { style: 'long',  hair: '#c8c8c8', skin: '#f0c8a8', shirt: '#9060c0', pants: '#5a3a80' },
   escursionista: { style: 'short', hair: '#704020', skin: '#e0b088', shirt: '#c07030', pants: '#505a30', beard: true },
+  galvan:      { style: 'curly', hair: '#b07a40', skin: '#f4caa8', shirt: '#2e3654', pants: '#2a2a3a', glasses: true },
+  enrico:      { style: 'short', hair: '#eec4a4', skin: '#eec4a4', shirt: '#28282e', pants: '#2a2a3a', beard: true, beardColor: '#3a2618' },
+  ultras:      { style: 'cap',   hair: '#26262a', skin: '#eec4a4', shirt: '#d01c24', pants: '#26262a', cap: '#26262a', capTop: '#26262a' },
+  tifoso:      { style: 'short', hair: '#3a2618', skin: '#f0c0a0', shirt: '#d01c24', pants: '#1c1c1c' },
+  tifosa:      { style: 'long',  hair: '#202020', skin: '#f0c8a8', shirt: '#1c1c1c', pants: '#d01c24' },
 };
 
 // Mappe. Ogni carattere è una casella 16×16:
@@ -871,6 +1153,10 @@ const PK_LOOKS = {
 //   dentro: _ pavimento  = muro  C bancone  m tappetino (uscita: giù)  X pianta  H macchina cure
 //           K computer  Q statua  V botte
 //   grotta: : terra  B roccia  I ghiaccio (si scivola)  k sasso  h buca (si riempie coi massi)  L scala
+//           c lastra crepata (regge un passo solo, poi diventa o: buca che non si riempie)
+// Stanze rompicapo: retry (B → RIPROVA rimette la stanza com'era all'ingresso), dark (buio finché non si
+// prende l'oggetto con light: true), thing: 'barrel' (botti al posto dei massi; sul ghiaccio scivolano),
+// crack: { x, y, text } (quando tutte le lastre 'c' sono state calpestate lì compare la scala).
 // warps: porte/scale (x, y → mappa "to" in tx, ty, girata verso dir). Un warp con id si può
 // chiudere o usare come traguardo dalla tappa (vedi PK_GYMS più sotto).
 // npcs: { x, y, dir, look, text } per chi parla, { trainer, sight } per chi sfida con lo sguardo,
@@ -1113,6 +1399,200 @@ const PK_MAPS = {
       { x: 4, y: 2, dir: 'down', trainer: 'marchi', look: 'marchi', leader: true },
     ],
   },
+
+  // ── Tappa segreta: la GHIACCIAIA del DOTT. MARCHI ──
+  centro3: pkCenterMap('percorso4', 3, 11),
+  percorso4: {
+    name: 'PERCORSO 4', music: 'route', border: 'T',
+    rows: [
+      'RRRRRRRRRRRRRR',
+      'RRRRRRERRRRRRR',
+      'RRR...,....RRR',
+      'TT....,..S..TT',
+      'TT.f..,.....TT',
+      'TT....,...f.TT',
+      'TT....,.....TT',
+      'TTrrrr,.....TT',
+      'TTrrrr,.....TT',
+      'TTWOPW,..f..TT',
+      'TTWDWW,.....TT',
+      'TT..,,,.....TT',
+      'TTTTTTTTTTTTTT',
+    ],
+    warps: [
+      { id: 'centro', x: 3, y: 10, to: 'centro3', tx: 4, ty: 6, dir: 'up' },
+      { id: 'ghiacciaia', x: 6, y: 1, to: 'ghiacciaia1', tx: 6, ty: 14, dir: 'up' },
+    ],
+    signs: [
+      { x: 9, y: 3, text: 'GHIACCIAIA DEL DOTT. MARCHI\nVietato l\'ingresso ai non sommelier.' },
+      { x: 4, y: 9, text: 'CENTRO POKéMON' },
+    ],
+    npcs: [
+      { x: 8, y: 6, dir: 'left', look: 'escursionista', text: 'Là sotto il DOTT. MARCHI tiene le botti al fresco. Ghiaccio, buio e pavimenti che crollano… Io ci ho rinunciato!' },
+    ],
+  },
+  // Stanza 1, al buio: ghiaccio e botti che scivolano (verificata col risolutore: 48 mosse, 40 con la torcia)
+  ghiacciaia1: {
+    name: 'GHIACCIAIA', music: 'cave', border: 'B', retry: true, dark: true, thing: 'barrel',
+    rows: [
+      'BBBBBBBBBBBBB',
+      'BBBBBBLBBBBBB',
+      'BBBBB:::BBBBB',
+      'BBBBBBhBBBBBB',
+      'BIIIII:IkIIIB',
+      'BIIIIIIII:IIB',
+      'BIIIIkIIkIIIB',
+      'BIIIIIIIkIIkB',
+      'BIIIIIIIIIIIB',
+      'BIIIkIIIIIIIB',
+      'BIIIIIIkIIIIB',
+      'BkkIIIIIIIIIB',
+      'BBBB:::::BBBB',
+      'BBBBBS:BBBBBB',
+      'BBBBBBEBBBBBB',
+    ],
+    boulders: [{ x: 8, y: 8 }, { x: 8, y: 9 }],
+    items: [{ x: 3, y: 4, item: 'torcia', light: true }],
+    warps: [
+      { x: 6, y: 14, to: 'percorso4', tx: 6, ty: 2, dir: 'down' },
+      { x: 6, y: 1, to: 'ghiacciaia2', tx: 6, ty: 13, dir: 'up' },
+    ],
+    signs: [{ x: 5, y: 13, text: 'Buio, ghiaccio e botti che scivolano. Qualcuno ha perso una TORCIA qui dentro… Se una botte si incastra: B, poi RIPROVA.' }],
+  },
+  // Stanza 2: due buche da riempire (risolutore: 60 mosse, 11 spinte). Non si torna indietro.
+  ghiacciaia2: {
+    name: 'GHIACCIAIA B1', music: 'cave', border: 'B', retry: true, thing: 'barrel',
+    rows: [
+      'BBBBBBBBBBBBB',
+      'BBBBBBLBBBBBB',
+      'BBBBB:::BBBBB',
+      'BBBBBBhBBBBBB',
+      'BBBBBBhBBBBBB',
+      'BIIIIIIkIIIIB',
+      'B:IkIIIIIIIkB',
+      'BIIIIIIIkIIIB',
+      'BIIIIkIIIIIIB',
+      'BIkIIIkIIIIkB',
+      'BIIIII:IIIkIB',
+      'BIIIIIII:IkIB',
+      'BBBB:::::BBBB',
+      'BBBBBS:BBBBBB',
+      'BBBBBBBBBBBBB',
+    ],
+    boulders: [{ x: 4, y: 6 }, { x: 7, y: 9 }, { x: 7, y: 7 }],
+    warps: [{ x: 6, y: 1, to: 'ghiacciaia3', tx: 5, ty: 10, dir: 'up' }],
+    signs: [{ x: 5, y: 13, text: 'Due buche, tre botti. Il DOTT. MARCHI dice che una botte è di troppo… o forse no.' }],
+  },
+  // Stanza 3: pavimento che si crepa (risolutore: solo 2 percorsi buoni su 36 lastre)
+  ghiacciaia3: {
+    name: 'GHIACCIAIA B2', music: 'cave', border: 'B', retry: true,
+    rows: [
+      'BBBBBBBBBBB',
+      'BBBBBBBBBBB',
+      'BBBB:::BBBB',
+      'BBcccBcccBB',
+      'BBcccBcccBB',
+      'BBBccccccBB',
+      'BBccBccccBB',
+      'BBcccccBcBB',
+      'BBBccccccBB',
+      'BBBB:::BBBB',
+      'BBBBS:BBBBB',
+      'BBBBBBBBBBB',
+    ],
+    crack: { x: 5, y: 1, text: 'Tutte le lastre sono crollate… e dietro la parete è comparsa una scala!' },
+    warps: [{ id: 'uscita', x: 5, y: 1, to: 'percorso4', tx: 6, ty: 2, dir: 'down' }],
+    signs: [{ x: 4, y: 10, text: 'Ogni lastra regge un passo solo. Calpestale TUTTE e si apre l\'uscita!' }],
+  },
+
+  // ── Tappa 5: il LAGO e la PALESTRA GILDA ──
+  centro4: pkCenterMap('percorso5', 9, 23),
+  // La palestra è sull'isola: serve la TAVOLA DA SURF (dal BANDITO, nella deviazione a ovest)
+  // e poi il CORO DELLA CURVA per far spostare i tifosi davanti alla porta.
+  percorso5: {
+    name: 'PERCORSO 5', music: 'route', border: 'T',
+    rows: [
+      'TTTTTTTTTTTTTTTTTT',
+      'TTTTTTGGGGGGTTTTTT',
+      'TTTTTTGGGGGGTTTTTT',
+      'TTTTTTWOWWOWTTTTTT',
+      'TTTTTTWWDMWWTTTTTT',
+      'TTTTT...,.....TTTT',
+      'TTTTT.f.,...f.TTTT',
+      'TTTTTTT...TTTTTTTT',
+      'TTTT...........TTT',
+      'TTTT~~~~~~~~~~~TTT',
+      'TTTTw~~~~w~~~~~TTT',
+      'TTTT<<<<<<<<<<~TTT',
+      'TTTT~~~~~~w~~~~TTT',
+      'TTTT~~w~~~~~~w~TTT',
+      'TTTT~~~~~~~~~~~TTT',
+      'TTTT,,,,,,,,,,,TTT',
+      'TTTTTTT....,.S.TTT',
+      'TT.f..,,,,,,...TTT',
+      'TT....TT...,...TTT',
+      'TT.f..TTrrrr,..TTT',
+      'TTTTTTTTrrrr,..TTT',
+      'TTTTTTTTWOPW,..TTT',
+      'TTTTTTTTWDWW,..TTT',
+      'TTTTTTTT.,,,,..TTT',
+      'TTTTTTTTTTTTTTTTTT',
+    ],
+    warps: [
+      { id: 'centro', x: 9, y: 22, to: 'centro4', tx: 4, ty: 6, dir: 'up' },
+      { id: 'palestra', x: 8, y: 4, to: 'palestra3', tx: 4, ty: 11, dir: 'up' },
+    ],
+    signs: [
+      { x: 13, y: 16, text: 'LAGO DELLA GILDA\nLa PALESTRA è sull\'isola. Il ponte? Mai costruito.' },
+      { x: 9, y: 4, text: 'PALESTRA GILDA\nCapopalestra: ENRICO\n«Lag zero, pietà zero.»' },
+      { x: 10, y: 21, text: 'CENTRO POKéMON' },
+    ],
+    npcs: [
+      { x: 14, y: 18, dir: 'left', look: 'escursionista', text: 'Senti i cori? Laggiù a ovest c\'è uno della CURVA SUD. Dicono che abbia una tavola da surf… chissà dove l\'ha presa.' },
+      { x: 2, y: 17, dir: 'right', trainer: 'bandito', look: 'ultras', sight: 3,
+        reward: { flags: ['surf', 'coro'], lines: [
+          'Tieni, questa l\'ho trovata in trasferta a Genova. Tanto io non so nuotare.',
+          '{nome} ottiene la TAVOLA DA SURF!',
+          'Guarda l\'acqua e premi A per salirci sopra. Occhio alla corrente!',
+          'E sull\'isola ci sono i miei amici della curva: non si spostano se non canti più forte di loro.',
+          '{nome} impara il CORO DELLA CURVA!',
+        ] } },
+      { x: 7, y: 7, dir: 'down', look: 'tifoso', block: 'coro', text: 'ALÈ ALÈ! LALALALALA! (Non ti sentono nemmeno. Servirebbe un coro ancora più forte…)',
+        open: ['{nome} intona il CORO DELLA CURVA!', '…', 'I tifosi si girano, cantano con te e se ne vanno saltando!'] },
+      { x: 8, y: 7, dir: 'down', look: 'tifosa', block: 'coro', text: 'FORZA! FORZA! (È impossibile passare in mezzo a questo baccano.)',
+        open: ['{nome} intona il CORO DELLA CURVA!', '…', 'I tifosi si girano, cantano con te e se ne vanno saltando!'] },
+      { x: 9, y: 7, dir: 'down', look: 'tifoso', block: 'coro', text: 'OOOH OOOH! (Cantano a squarciagola e non si spostano.)',
+        open: ['{nome} intona il CORO DELLA CURVA!', '…', 'I tifosi si girano, cantano con te e se ne vanno saltando!'] },
+    ],
+  },
+  palestra3: {
+    name: 'PALESTRA GILDA', music: 'gym', border: ' ',
+    rows: [
+      '==========',
+      '==========',
+      '_K______K_',
+      '_K______K_',
+      '__________',
+      'XXX____XXX',
+      '__________',
+      '__________',
+      'KKK____KKK',
+      '__________',
+      '_Q______Q_',
+      '____mm____',
+    ],
+    warps: [{ x: 4, y: 11, to: 'percorso5', tx: 8, ty: 5, dir: 'down' }, { x: 5, y: 11, to: 'percorso5', tx: 8, ty: 5, dir: 'down' }],
+    signs: [
+      { x: 1, y: 10, text: 'PALESTRA GILDA\nCapopalestra: ENRICO' },
+      { x: 8, y: 10, text: 'PALESTRA GILDA\nCapopalestra: ENRICO' },
+      { x: 1, y: 8, text: 'Sul monitor c\'è scritto: «AFK 5 MIN».' },
+    ],
+    npcs: [
+      { x: 7, y: 9, dir: 'left', look: 'guida', text: 'Ultima palestra, campionessa! La DOTT. GALVAN ha ACQUA, FUOCO e un\'ANSIA tremenda. ENRICO usa ACCIAIO, ERBA, ELETTRO… e una 5090 che scotta!' },
+      { x: 2, y: 7, dir: 'right', trainer: 'galvan', look: 'galvan', sight: 4 },
+      { x: 4, y: 2, dir: 'down', trainer: 'enrico', look: 'enrico', leader: true },
+    ],
+  },
 };
 
 const PK_GYMS = {
@@ -1172,6 +1652,34 @@ const PK_GYMS = {
     world: {
       start: { map: 'centro2', x: 4, y: 5, dir: 'up' },
       intro: 'Squadra in forma smagliante. Qui accanto c\'è l\'ultima palestra: la PALESTRA CANTINA!',
+    },
+  },
+  // Tappa segreta (dopo il DOTT. MARCHI): solo rompicapo, niente lotte
+  tappa4: {
+    name: 'GHIACCIAIA', sub: 'TAPPA SEGRETA', bonfire: true,
+    player: {
+      name: 'FIAMMI', sprite: 'fiammi_back', look: 'fiammi',
+      team: [{ species: 'bacchetta', level: 14 }, { species: 'volkl', level: 14 }, { species: 'libraccio', level: 14 }, { species: 'stellato', level: 15 }],
+      bag: { pozione: 3, superpozione: 2 },
+    },
+    world: {
+      start: { map: 'centro3', x: 4, y: 5, dir: 'up' },
+      intro: 'MEDAGLIA CALICE in tasca! Il DOTT. MARCHI ti ha dato le chiavi della sua GHIACCIAIA: nessuno ne è mai uscito…',
+      end: { map: 'ghiacciaia3', warp: 'uscita', text: 'Sei uscita dalla GHIACCIAIA! Il DOTT. MARCHI non ci credeva nemmeno lui.' },
+    },
+  },
+  // Tappa 5, la palestra finale: lago in surf, tifosi col coro, DOTT. GALVAN ed ENRICO
+  tappa5: {
+    name: 'PALESTRA GILDA', sub: 'TAPPA FINALE', bonfire: true,
+    badge: { name: 'MEDAGLIA GILDA', sprite: 'badge_gilda' },
+    player: {
+      name: 'FIAMMI', sprite: 'fiammi_back', look: 'fiammi',
+      team: [{ species: 'bacchetta', level: 15 }, { species: 'volkl', level: 15 }, { species: 'libraccio', level: 15 }, { species: 'stellato', level: 16 }],
+      bag: { pozione: 3, superpozione: 2 },
+    },
+    world: {
+      start: { map: 'centro4', x: 4, y: 5, dir: 'up' },
+      intro: 'Uscita dalla GHIACCIAIA, eccoti all\'ultima palestra: la PALESTRA GILDA, in mezzo al lago!',
     },
   },
 };
