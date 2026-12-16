@@ -314,6 +314,7 @@ function pkwEnter(mapId, x, y, dir) {
   W.npcs = (map.npcs || []).map((n, i) => Object.assign({}, n, { key: mapId + '#' + i, fx: n.x, fy: n.y, frame: 0 }))
     .filter(n => !(n.block && (W.flags[n.block + '_aperto'] || W.flags[n.block + '_cantato'])));
   W.surfing = false;
+  W.npcs.forEach(n => { if (n.audio) pkwLoadClip(n.audio.src); });
   W.items = (map.items || []).map((it, i) => Object.assign({}, it, { key: mapId + '@' + i })).filter(it => !W.taken[it.key]);
   W.x = x; W.y = y; W.fx = x; W.fy = y; W.dir = dir || 'down'; W.frame = 0;
   W.entry = { x, y, dir: W.dir };
@@ -872,6 +873,34 @@ function pkwPlayTune(t, step = 0.16) {
   return tune;
 }
 
+// Il coro VERO (mp3): si scarica e decodifica una volta sola, poi si suona un pezzo [from, to]
+const pkwClips = {};
+function pkwLoadClip(src) {
+  if (!pkwClips[src]) {
+    pkwClips[src] = { buf: null };
+    fetch(src).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(ab => new Promise((res, rej) => getAudioCtx().decodeAudioData(ab, res, rej)))
+      .then(buf => { pkwClips[src].buf = buf; })
+      .catch(() => { pkwClips[src].failed = true; });
+  }
+  return pkwClips[src];
+}
+
+function pkwPlayClip(buf, from, to, vol = 0.9) {
+  const ac = getAudioCtx(), src = ac.createBufferSource(), g = ac.createGain();
+  src.buffer = buf; src.connect(g); g.connect(ac.destination);
+  const dur = Math.max(0.1, Math.min(to, buf.duration) - from), t = ac.currentTime + 0.02;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.setValueAtTime(vol, t + Math.max(0, dur - 0.6));
+  g.gain.linearRampToValueAtTime(0, t + dur);
+  src.start(t, from, dur);
+  const clip = { end: performance.now() + dur * 1000 + 50 };
+  clip.stop = () => {
+    try { const n = ac.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0, n + 0.4); src.stop(n + 0.45); } catch (e) {}
+  };
+  return clip;
+}
+
 // Il gruppo salta a ritmo finché W.cheering è acceso
 function pkwHop(id, group) {
   const W = pk.world;
@@ -882,23 +911,45 @@ function pkwHop(id, group) {
   })();
 }
 
-async function pkwSing(id, group, tune, lines) {
+// first() fa partire la musica, again() la fa ripartire se finisce mentre si leggono ancora i fumetti.
+// Finiti i fumetti, se la musica va ancora resta un "♪ ♪ ♪": premendo A sfuma.
+async function pkwSing(id, group, first, again, lines) {
   const W = pk.world;
   pkMusicStop();
-  const music = pkwPlayTune(tune);
+  let music = first();
   const hop = pkwHop(id, group);
+  let reading = true;
+  (async () => {
+    while (reading && pkAlive(id)) {
+      if (performance.now() >= music.end) music = again();
+      await pkTween(0.1, () => {});
+    }
+  })();
   for (const line of lines) {
     await pkSay(line.replace(/\{nome\}/g, pk.player.name));
-    if (!pkAlive(id)) { music.stop(); W.cheering = false; return false; }
+    if (!pkAlive(id)) { reading = false; music.stop(); W.cheering = false; return false; }
   }
+  reading = false;
+  if (performance.now() < music.end - 300) await pkSay('♪ ♪ ♪');
+  music.stop();
   pk.view.text = null;
-  // se ha letto in fretta, si aspetta la fine della canzone
-  while (performance.now() < music.end && pkAlive(id)) await pkTween(0.1, () => {});
   W.cheering = false;
   await hop;
   if (!pkAlive(id)) return false;
   pkwMusic();
   return true;
+}
+
+// La musica del coro: l'mp3 vero se c'è (e si è caricato), altrimenti la versione 8-bit
+function pkwCoroMusic(n, bis) {
+  const a = n.audio, clip = a && pkwClips[a.src];
+  if (clip && clip.buf) {
+    const [from, to] = bis ? a.bis : [a.from, a.to];
+    const loop = () => pkwPlayClip(clip.buf, a.bis[0], a.bis[1]);
+    return { first: () => pkwPlayClip(clip.buf, from, to), again: loop };
+  }
+  const t = bis ? PKW_CORO.encore : PKW_CORO.full;
+  return { first: () => pkwPlayTune(t), again: () => pkwPlayTune(PKW_CORO.encore) };
 }
 
 // Chi blocca la strada (es. i tifosi col CORO): serve il flag n.block.
@@ -914,14 +965,16 @@ async function pkwUnblock(id, n) {
   const group = W.npcs.filter(m => m.block === n.block);
   // già cantato: solo il bis
   if (W.flags[n.block + '_cantato']) {
-    await pkwSing(id, group, PKW_CORO.encore, [n.encore || '♪ ALÈ ALÈ ALÈ OH! ♪']);
+    const m = pkwCoroMusic(n, true);
+    await pkwSing(id, group, m.first, m.again, [n.encore || '♪ ALÈ ALÈ ALÈ OH! ♪']);
     return;
   }
   for (const line of n.open || []) {
     await pkSay(line.replace(/\{nome\}/g, pk.player.name));
     if (!pkAlive(id)) return;
   }
-  if (!await pkwSing(id, group, PKW_CORO.full, n.sing || [])) return;
+  const m = pkwCoroMusic(n, false);
+  if (!await pkwSing(id, group, m.first, m.again, n.sing || [])) return;
   W.flags[n.block + '_cantato'] = true;
   if (n.after) await pkSay(n.after.replace(/\{nome\}/g, pk.player.name));
 }

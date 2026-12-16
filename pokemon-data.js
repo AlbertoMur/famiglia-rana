@@ -1184,18 +1184,27 @@ function pkCenterMap(exitTo, tx, ty) {
 }
 
 // ─── Il CORO DELLA CURVA (percorso 5): cosa si legge mentre suona la musichetta 8-bit ───
-// Testo segnaposto: si può sostituire con le parole vere (una riga = un fumetto, max ~2 righe da 18 caratteri).
+// Una riga = un fumetto (se è lunga va a capo da sola su più pagine).
 const PK_CORO_CURVA = {
   open: ['{nome} intona il CORO DELLA CURVA!'],
   sing: [
-    '♪ Siamo noi, siamo noi, la curva che non molla mai! ♪',
-    '♪ Cantiamo fino a sera, sventola la bandiera! ♪',
-    '♪ Rossoneri nel cuore, cantiamo a tutte le ore! ♪',
-    '♪ ALÈ ALÈ ALÈ OH! ALÈ ALÈ ALÈ OH! ♪',
-    '♪ ALÈ ALÈ ALÈ OH! ALÈ ALÈ ALÈ OOOH! ♪',
+    '♪ Sai, una diffida il mio cuore non fermerà',
+    'Perché noi del Milan siam gli ultrà ♪',
+    '♪ Se, tutta la vita al tuo fianco resterò',
+    'Per il Milan sempre canterò ♪',
+    '♪ Un bandito, per la questura io sarò un bandito',
+    'E l\'AC Milan il mio amor proibito',
+    'Tutta la vita io sarò bandito',
+    'Un bandito, lalalalalalala… ♪',
+    '♪ Diavolo alè, alè, alè, alè, oh! ♪',
+    '♪ Diavolo alè, alè, alè, alè, oh! ♪',
+    '♪ Diavolo alè, alè, alè, alè, OOOH! ♪',
   ],
   after: 'Grandissima! Il ponte è tuo… appena finiamo di festeggiare!',
-  encore: '♪ ALÈ ALÈ ALÈ OH! ♪',
+  encore: '♪ Diavolo alè, alè, alè, alè, oh! ♪',
+  // il coro VERO (coro.mp3 è già tagliato: 0:26-0:56 dell'originale); il bis (e il giro se legge piano) usa l'ultimo pezzo.
+  // Se il file manca o non si carica, suona la versione 8-bit.
+  audio: { src: 'coro.mp3', from: 0, to: 30, bis: [22, 30] },
 };
 
 const PK_MAPS = {
