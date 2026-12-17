@@ -365,6 +365,35 @@ function validCheckpoint() {
   return checkpoint && gameQuestions && gameQuestions[checkpoint.questionId] ? checkpoint : null;
 }
 
+// Riaccende un falò da link: index.html?falo=<id> (solo domande col falò).
+// Serve a rimettere il giocatore dov'era se il salvataggio si è perso: riparte da
+// lì con tutti gli oggetti trovati. Il parametro si toglie subito dall'indirizzo.
+const FALO_PARAM = new URLSearchParams(location.search).get('falo');
+
+function applyFaloLink() {
+  if (!FALO_PARAM || testMode || !gameQuestions) return;
+  const q = gameQuestions[FALO_PARAM];
+  if (q && q.bonfire) {
+    // numero della domanda = distanza dall'inizio, per il contatore "Domanda N"
+    const dist = { [gameStartQuestion]: 0 }, queue = [gameStartQuestion];
+    while (queue.length) {
+      const id = queue.shift(), cur = gameQuestions[id];
+      (cur && cur.options || []).forEach(o => {
+        if (o.next && gameQuestions[o.next] && !(o.next in dist)) { dist[o.next] = dist[id] + 1; queue.push(o.next); }
+      });
+    }
+    checkpoint = {
+      questionId: FALO_PARAM,
+      inventory: Object.values(persistentCollection).map(i => ({ ...i })),
+      questionCount: dist[FALO_PARAM] || 0
+    };
+    try { localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(checkpoint)); } catch (e) {}
+  }
+  const url = new URL(location.href);
+  url.searchParams.delete('falo');
+  history.replaceState(null, '', url);
+}
+
 function saveCheckpoint(questionId) {
   checkpoint = {
     questionId,
@@ -383,6 +412,7 @@ function clearCheckpoint() {
 
 // Domande pronte (subito, oppure dopo la password)
 function onGameDataReady() {
+  applyFaloLink();
   showScreen('screen-title');
   if (testMode) initTestMode();
   onJourneyDataReady();
@@ -500,6 +530,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (testMode) initTestMode();
     onJourneyDataReady();
   }
+  applyFaloLink();
   renderTitleCollection();
   updateCheckpointButtons();
 
@@ -514,7 +545,12 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   initArcade();
   document.querySelectorAll('.btn-from-scratch').forEach(b => {
-    b.addEventListener('click', () => { getAudioCtx(); startGame(false); });
+    b.addEventListener('click', () => {
+      // ripartire da capo spegne il falò: meglio chiedere, è un attimo toccarlo per sbaglio
+      if (validCheckpoint() && !confirm('Sicura? Il falò si spegne e si riparte dalla prima domanda (gli oggetti restano).')) return;
+      getAudioCtx();
+      startGame(false);
+    });
   });
   // dalla schermata finale: al menu (con la sala giochi ormai aperta) o dritti in sala giochi
   document.getElementById('btn-win-restart').addEventListener('click', () => {
